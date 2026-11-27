@@ -102,3 +102,31 @@ python work/s60/matchup_benchmark.py --cases fresh --variants trail-timing --opp
 使用随机套件 `2026112809` 的 25×25、28×28、40×40 地图。先发布诱攻版的完整挑战，`Python-Bait` 以 22 胜 14 负取代 `S60-original`。补打 `Python-Bait` 与 `Python-Frontier` 的 6 局，诱攻版以 4 比 2 胜出。再按更新后的六强结算中线短圈版挑战，`Python-Frontier` 以 20 胜 16 负取代 `Python-Escape`。两轮均按原联赛程序校验 126 局并计算排名。
 
 逐局结果见 [诱攻版挑战](../bot_league/Python-Bait.jsonl) 和 [中线短圈版挑战](../bot_league/Python-Frontier.jsonl)。
+
+## 折线闭圈、诱攻配合短圈与提前断线
+
+三个候选以冻结的诱攻策略为起点：
+
+- `Python-Bait-Bends` 保留原有路线搜索，另按首个方向保留少量短折线路径，最多搜索 9 回合。候选沿用原来的闭圈净分和风险评估。
+- `Python-Bait-Frontier` 在前 70 回合沿用诱攻规则，随后启用中线短圈的估值。两个规则以相同的即时战术作为兜底。
+- `Python-Bait-Defense` 在领先且对手已画长线时，寻找最早还有 4–8 回合可完成的大闭圈。模拟若干候选返程，仅在现有敌方描线上有一段能安全提前踩到时改走。预测使用静态领地，移动考虑朝向与风场。返程下界故意允许对手忽略自身描线，因此可能过滤一部分实际可防的局面。
+
+先在此前的 25×25、40×40 地图上对 `S53` 双向复跑，并保存每步指令及闭合和坠落事件。四局里原版 1 胜，折线版 2 胜，诱攻加短圈版 4 胜，提前断线版 2 胜。提前断线版在这批复跑中识别到两次大闭圈威胁，均未改走。因此它多赢的一局无法归因于提前断线，仍使用墙钟预算的搜索也可造成轨迹分歧。
+
+新种子 `2026112917` 的随机联赛对照供入榜判断。每个候选与六个冻结现役分别交手 36 局。现役间的 90 局在同一套地图上打一次，由各轮共用。
+
+```sh
+python work/s60/verify_route_strategy.py
+python work/s60/route_replay.py --out /tmp/route-s53-replay.jsonl
+python work/s60/challenge_candidates.py --route-tests --seed 2026112917 --out /tmp/route-six-challenges.jsonl
+```
+
+逐局数据见 [S53 复跑](route-s53-replay.jsonl) 和 [六强挑战](route-six-challenges.jsonl)。
+
+| 候选 | 对原六强 | 对 S53 | 按最新阵容结算 |
+| --- | --- | --- | --- |
+| 折线闭圈 | 25 胜 11 负 | 4–2 | 首轮第 1，取代 S53 |
+| 诱攻加中线短圈 | 20 胜 16 负 | 4–2 | 补赛后 19 胜 17 负，第 3，取代原诱攻版 |
+| 提前断线 | 14 胜 20 负 2 平 | 4–2 | 补赛后 13 胜 23 负，第 7 |
+
+最终榜首为 `Python-Bait-Bends`，最新一轮 24 胜 12 负，对 `Python-Bait-Frontier` 赢 4–2。两份正式挑战日志各含 126 局。提前断线在初轮报出 65 次威胁，未找到符合安全条件的断线路线。四局历史复跑与初轮都没有实际覆盖行动，不能把胜负差异归因于提前断线。三种候选在初轮均未超过单回合 200 毫秒本地决策时间。

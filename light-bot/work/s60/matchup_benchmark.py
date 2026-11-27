@@ -19,6 +19,7 @@ BASELINE = ROOT / "output/bot_league/versions/Python-Escape/strategy_escape.py"
 CORE = ROOT / "output/strategy_escape.py"
 EXTENSION = Path(__file__).with_name("matchup_strategy.py")
 CONTINUATION = Path(__file__).with_name("continuation_strategy.py")
+ROUTE_EXTENSION = Path(__file__).with_name("route_strategy.py")
 OPPONENTS = {**REFERENCE_SOURCES, "greedy": "greedy"}
 
 
@@ -29,6 +30,9 @@ def export(path, features):
     if set(features).intersection(FOLLOWUPS):
         source += "\n\n" + CONTINUATION.read_text(encoding="utf-8")
         parent = "ContinuationStrategy"
+    if set(features).intersection(("bends", "long-defense")):
+        source += "\n\n" + ROUTE_EXTENSION.read_text(encoding="utf-8")
+        parent = "RouteStrategy"
     source += f"\n\nclass Strategy({parent}):\n    features = frozenset({tuple(features)!r})\n"
     path.write_text(source, encoding="utf-8")
 

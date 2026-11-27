@@ -51,7 +51,7 @@ def record_branch(game, bots, seat, commands, *, all_events=False):
             commands = act(bots, game)
     return {"starting_score": before, "first_outcome": first, "score": scores(game),
             "winner": game.winner, "commands": ["".join(log) for log in commands_log], "events": timeline,
-            "triggers": dict(getattr(bots[seat].strategy, "experiment_counts", {}))}
+            "triggers": dict(getattr(getattr(bots[seat], "strategy", None), "experiment_counts", {}))}
 
 
 def probe_fork(job):

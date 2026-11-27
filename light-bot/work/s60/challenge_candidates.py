@@ -1,6 +1,7 @@
 """Run independent six-bot challenges on shared league maps."""
 import argparse
 from collections import Counter
+from functools import partial
 from concurrent.futures import ProcessPoolExecutor
 from itertools import combinations
 import json
@@ -10,6 +11,12 @@ from tempfile import TemporaryDirectory
 
 from league import POOL, at_seat, compile_driver, random_cases, run_match
 from matchup_benchmark import FEATURES, FOLLOWUPS, export, source_record
+
+ROUTE_CANDIDATES = {
+    "Python-Bait-Bends": ("bait", "bends"),
+    "Python-Bait-Frontier": ("bait", "frontier"),
+    "Python-Bait-Defense": ("bait", "long-defense"),
+}
 
 
 def report(rows, active, candidate):
@@ -35,12 +42,14 @@ def report(rows, active, candidate):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--route-tests", action="store_true")
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     active = json.loads((POOL / "standings.json").read_text())["active"]
-    candidates = FEATURES + FOLLOWUPS
+    candidates = (ROUTE_CANDIDATES if args.route_tests else
+                  {name: (name,) for name in FEATURES + FOLLOWUPS})
     cases = random_cases(args.seed)
     with TemporaryDirectory() as temp, args.out.open("x", encoding="utf-8") as log:
         root = Path(temp)
@@ -58,14 +67,14 @@ def main():
                 specs[name] = name, "python", str(source)
         for name in candidates:
             source = root / f"{name}.py"
-            export(source, (name,))
+            export(source, candidates[name])
             sources[name] = source_record(source)
             specs[name] = name, "python", str(source)
 
         def record(row):
             print(json.dumps(row), file=log, flush=True)
 
-        record({"type": "setup", "active": active, "candidates": candidates, "seed": args.seed,
+        record({"type": "setup", "active": active, "candidates": list(candidates), "features": candidates, "seed": args.seed,
                 "cases": cases, "sources": sources})
         pairs = [*combinations(active, 2), *((c, a) for c in candidates for a in active)]
         jobs = [
@@ -74,7 +83,7 @@ def main():
         ]
         rows = []
         with ProcessPoolExecutor(max_workers=args.jobs) as pool:
-            for row in pool.map(run_match, jobs):
+            for row in pool.map(partial(run_match, track_experiment=args.route_tests), jobs):
                 if not row["completed"]:
                     raise RuntimeError("incomplete challenge match")
                 rows.append(row)

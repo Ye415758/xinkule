@@ -1,83 +1,83 @@
 {
   "active": [
-    "Python-Bait",
+    "Python-Bait-Bends",
     "Python-Frontier",
-    "S53",
+    "Python-Bait-Frontier",
     "Python-leading",
-    "Python-Fast",
-    "Python-Wave"
+    "Python-Wave",
+    "Python-Fast"
   ],
   "candidates": {
-    "Python-Bait": {
-      "wins": 22,
-      "losses": 14,
+    "Python-Bait-Bends": {
+      "wins": 24,
+      "losses": 12,
       "draws": 0,
-      "margin": -677,
-      "over_200ms": 0
-    },
-    "S53": {
-      "wins": 19,
-      "losses": 17,
-      "draws": 0,
-      "margin": 1812,
-      "over_200ms": 0
-    },
-    "Python-leading": {
-      "wins": 17,
-      "losses": 19,
-      "draws": 0,
-      "margin": 1007,
-      "over_200ms": 0
-    },
-    "Python-Fast": {
-      "wins": 17,
-      "losses": 19,
-      "draws": 0,
-      "margin": 1007,
-      "over_200ms": 0
-    },
-    "Python-Wave": {
-      "wins": 17,
-      "losses": 19,
-      "draws": 0,
-      "margin": 1007,
-      "over_200ms": 0
-    },
-    "Python-Escape": {
-      "wins": 14,
-      "losses": 22,
-      "draws": 0,
-      "margin": -3946,
+      "margin": 4775,
       "over_200ms": 0
     },
     "Python-Frontier": {
-      "wins": 20,
-      "losses": 16,
+      "wins": 19,
+      "losses": 17,
       "draws": 0,
-      "margin": -210,
+      "margin": 1400,
+      "over_200ms": 0
+    },
+    "Python-leading": {
+      "wins": 15,
+      "losses": 17,
+      "draws": 4,
+      "margin": -2583,
+      "over_200ms": 0
+    },
+    "Python-Wave": {
+      "wins": 15,
+      "losses": 17,
+      "draws": 4,
+      "margin": -2658,
+      "over_200ms": 0
+    },
+    "Python-Fast": {
+      "wins": 15,
+      "losses": 17,
+      "draws": 4,
+      "margin": -2887,
+      "over_200ms": 0
+    },
+    "Python-Bait": {
+      "wins": 13,
+      "losses": 23,
+      "draws": 0,
+      "margin": 553,
+      "over_200ms": 0
+    },
+    "Python-Bait-Frontier": {
+      "wins": 19,
+      "losses": 17,
+      "draws": 0,
+      "margin": 1400,
       "over_200ms": 0
     }
   },
   "cases": [
     [
-      207517045,
-      "vertical",
+      2729176674,
+      "horizontal",
       600,
-      25
+      21
     ],
     [
-      2449908851,
-      "native",
-      800,
-      28
-    ],
-    [
-      1992572586,
+      3950963873,
       "vertical",
+      800,
+      30
+    ],
+    [
+      3557929722,
+      "native",
       600,
       40
     ]
   ],
-  "suite_seed": 2026112809,
-  "match_log": "Python-Frontier.jsonl"
+  "suite_seed": 2026112917,
+  "match_log": "Python-Bait-Frontier.jsonl"
 }
