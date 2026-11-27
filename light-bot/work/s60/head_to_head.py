@@ -43,10 +43,43 @@ def make_bot(spec, board, seat, turns, timeout, handles):
     return PythonBot(path, board, seat, turns)
 
 
-def run_match(job):
+class TerritoryLedger:
+    """Track end-of-turn acquisitions and ownership 25 and 50 turns later."""
+
+    def __init__(self, game):
+        self.previous = game.owner.copy()
+        self.due = defaultdict(list)
+        self.stats = [
+            {"from_neutral": 0, "from_opponent": 0, "close_weighted_gain": 0,
+             "retention": {str(delay): {"eligible": 0, "owned": 0} for delay in (25, 50)}}
+            for _ in range(2)
+        ]
+
+    def record(self, game, events):
+        closures = [event for event in events if event["t"] == "close"]
+        if closures:
+            for event in closures:
+                self.stats[event["s"]]["close_weighted_gain"] += event["gain"]
+            acquired = [[], []]
+            for cell, (old, new) in enumerate(zip(self.previous, game.owner)):
+                if old != new and new >= 0:
+                    acquired[new].append(cell)
+                    self.stats[new]["from_neutral" if old < 0 else "from_opponent"] += 1
+            for delay in (25, 50):
+                self.due[game.turn + delay].append((delay, acquired))
+            self.previous = game.owner.copy()
+        for delay, acquired in self.due.pop(game.turn, ()):
+            for seat, cells in enumerate(acquired):
+                sample = self.stats[seat]["retention"][str(delay)]
+                sample["eligible"] += len(cells)
+                sample["owned"] += sum(game.owner[cell] == seat for cell in cells)
+
+
+def run_match(job, *, track_territory=False):
     group, participants, seat, seed, profile, turns, played, timeout, *dimensions = job
     board = practice_map(seed, profile, *dimensions)
     game = Game(board, max_turns=turns)
+    ledger = TerritoryLedger(game) if track_territory else None
     events = {name: [0, 0] for name in ("cut", "selfcut", "close", "down", "crash", "respawn")}
     act_times = [[], []]
     driver_roundtrips = [[], []]
@@ -63,7 +96,10 @@ def run_match(job):
                 act_times[i].append(act)
                 if local is not None:
                     driver_roundtrips[i].append(local)
-            for event in game.step(commands):
+            turn_events = game.step(commands)
+            if ledger is not None:
+                ledger.record(game, turn_events)
+            for event in turn_events:
                 if event["t"] in events:
                     events[event["t"]][event["s"]] += 1
             if game.turn in (50, 100, 200, 300, 450, 600) or game.turn == played:
@@ -76,6 +112,7 @@ def run_match(job):
         "act_timing": [percentiles(samples) for samples in act_times],
         "driver_roundtrips": [percentiles(samples) if samples else None for samples in driver_roundtrips],
         "init_roundtrip_us": init_roundtrip, **game.metrics(),
+        **({"territory": ledger.stats} if ledger is not None else {}),
     }
 
 
@@ -166,7 +203,7 @@ def main():
     def freeze(label, header, supplied_binary, mode):
         binary = supplied_binary.resolve() if supplied_binary else HERE / f"head-{label}-{os.getpid()}"
         if not supplied_binary:
-            compile_driver(header, binary, mode, args.cxx, args.flag)
+            binary = compile_driver(header, binary, mode, args.cxx, args.flag)
         return label, "cpp", str(binary)
 
     candidate = freeze("candidate", args.candidate, args.candidate_binary, args.candidate_mode)

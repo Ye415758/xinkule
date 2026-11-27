@@ -3,9 +3,11 @@ import argparse
 import hashlib
 import json
 import os
+import queue
 import select
 import subprocess
 import sys
+import threading
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -55,6 +57,12 @@ class CppBot:
         self.proc = subprocess.Popen(
             [binary], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1
         )
+        self.reader = None
+        if os.name == "nt":
+            # Windows select() cannot wait on a subprocess pipe.
+            self.replies = queue.SimpleQueue()
+            self.reader = threading.Thread(target=self._read_replies, daemon=True)
+            self.reader.start()
         try:
             start = perf_counter_ns()
             self.write(encode_start(board, seat, turns))
@@ -70,12 +78,25 @@ class CppBot:
         self.proc.stdin.write(payload)
         self.proc.stdin.flush()
 
+    def _read_replies(self):
+        try:
+            for line in self.proc.stdout:
+                self.replies.put(line)
+        finally:
+            self.replies.put("")
+
     def read(self, timeout=None):
         limit = self.timeout if timeout is None else timeout
-        readable, _, _ = select.select([self.proc.stdout], [], [], limit)
-        if not readable:
-            raise TimeoutError(f"C++ worker did not reply within {limit} seconds")
-        reply = self.proc.stdout.readline()
+        if self.reader is None:
+            readable, _, _ = select.select([self.proc.stdout], [], [], limit)
+            if not readable:
+                raise TimeoutError(f"C++ worker did not reply within {limit} seconds")
+            reply = self.proc.stdout.readline()
+        else:
+            try:
+                reply = self.replies.get(timeout=limit)
+            except queue.Empty:
+                raise TimeoutError(f"C++ worker did not reply within {limit} seconds") from None
         if not reply:
             raise RuntimeError(f"C++ worker exited during game, status {self.proc.poll()}")
         return reply.strip()
@@ -100,21 +121,26 @@ class CppBot:
                 self.proc.kill()
                 self.proc.wait()
         self.proc.stdin.close()
+        if self.reader is not None:
+            self.reader.join()
         self.proc.stdout.close()
 
 
 def compile_driver(header, binary, mode, cxx, flags):
     command = [cxx, "-std=c++17", "-O3", "-DNDEBUG", "-Wall", "-Wextra", "-Wpedantic",
-               f"-I{HERE}", f'-DS60_STRATEGY_HEADER="{header.resolve()}"']
+               f"-I{HERE}", f'-DS60_STRATEGY_HEADER="{header.resolve().as_posix()}"']
     if mode is not None:
         command.append(f"-DS60_MODE={mode}")
-    temporary = binary.with_suffix(f".tmp-{os.getpid()}")
+    if os.name == "nt":
+        binary = binary.with_suffix(".exe")
+    temporary = binary.with_name(f"{binary.stem}.tmp-{os.getpid()}{binary.suffix}")
     command.extend([*flags, str(HERE / "driver.cpp"), "-o", str(temporary)])
     try:
         subprocess.run(command, check=True)
         temporary.replace(binary)
     finally:
         temporary.unlink(missing_ok=True)
+    return binary
 
 
 def run_match(job):
@@ -203,7 +229,7 @@ def main():
             label = "default" if mode is None else str(mode)
             source = hashlib.sha256(args.header.resolve().as_posix().encode()).hexdigest()[:8]
             binary = HERE / f"driver-{label}-{source}"
-            compile_driver(args.header, binary, mode, args.cxx, args.flag)
+            binary = compile_driver(args.header, binary, mode, args.cxx, args.flag)
             variants.append((label, str(binary)))
     else:
         variants.append((args.binary.name, str(args.binary.resolve())))

@@ -147,7 +147,7 @@ def load_engine():
     engine.__path__ = []
     sys.modules.update({"engine": engine, "engine.maps": maps, "engine.rules": rules, "sdk": sdk})
 
-    blocks = re.findall(r"```python\n(.*?)```", (ROOT / "赛题补充材料.md").read_text(), re.S)
+    blocks = re.findall(r"```python\n(.*?)```", (ROOT / "赛题补充材料.md").read_text(encoding="utf-8"), re.S)
     engine_ns = {"__package__": "engine"}
     exec("\n\n".join(blocks[1:]), engine_ns)
     sample_ns = {}

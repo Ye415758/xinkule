@@ -1,8 +1,8 @@
 """Frozen six-bot league using the local reference arena."""
 import argparse
-import fcntl
 import itertools
 import json
+import os
 import random
 import re
 import shutil
@@ -42,7 +42,7 @@ def evaluate(labels, incumbent, log, jobs, seed):
         source = directory / name
         if source.suffix == ".hpp":
             binary = HERE / f"league-{label}"
-            compile_driver(source, binary, mode, "g++", [])
+            binary = compile_driver(source, binary, mode, os.environ.get("CXX", "g++"), [])
             specs[label] = label, "cpp", str(binary)
         else:
             specs[label] = label, "python", str(source)
@@ -104,8 +104,14 @@ def main():
     parser.add_argument("source", type=Path, nargs="?")
     args = parser.parse_args()
     POOL.mkdir(parents=True, exist_ok=True)
-    with (POOL / ".lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with (POOL / ".lock").open("a+b") as lock:
+        if os.name == "nt":
+            import msvcrt
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX)
         update(args, parser)
 
 
