@@ -1,6 +1,6 @@
 # 光点 Bot 本地接续
 
-先阅读赛题规则、补充材料和 output/bot_league/评测规则.md。现役源码位于 output/bot_league/versions/，榜单位于 output/bot_league/standings.json。当前随机地图榜单覆盖边长 25、31、37，Python-leading 20 胜 10 负。41×41 榜单独立归档。
+先阅读赛题规则、补充材料和 output/bot_league/评测规则.md。现役源码位于 output/bot_league/versions/，榜单和使用的随机尺寸位于 output/bot_league/standings.json。41×41 榜单独立归档。
 
 评测需要 Python 3 和支持 C++17 的编译器。Linux、WSL 和原生 Windows 均可运行联赛。默认编译器为 `g++`。在 Windows PowerShell 中，可用 `$env:CXX = "C:/path/to/zig.exe"` 指定 Zig 0.15.2。使用 LLVM-MinGW 时，将其 `bin` 目录加入当前终端的 `PATH`，再执行 `$env:CXX = "clang++.exe"`。本评测使用根据赛题片段重建的参考引擎。
 
