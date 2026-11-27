@@ -156,3 +156,61 @@ python work/s60/challenge_candidates.py --bends-tests --seed 2026113019 --out /t
 正式随机用例为 25×25 纵向风场 600 回合、32×32 原生风场 800 回合、35×35 原生风场 600 回合。各候选均无单回合本地决策超过 200 毫秒。现役六强保留。新路线续接通过构造用例，本轮对局没有验证其实战收益。
 
 结果见 [历史复跑](bends-next-replay.jsonl)、[固定搜索量复跑](bends-next-fixed-replay.jsonl)、[独立对照](bends-next-screen.jsonl) 和 [正式挑战](bends-next-challenges.jsonl)。
+
+## 缺口、风场结算和领地保有
+
+对照为冻结的 `Python-Bait-Bends`。先复跑 25×25 扩张落后和 35×35 领先逆转的两场历史局，再在 29×29、39×39 新图上对 `Python-Frontier` 与 `forcing-rival` 换座。前八项分别测试。34×34、41×41 的留出组复测保有评分、局部描线时序和关闭诱攻。所有这些对局均为 600 回合。记录出现的候选、实际选线，以及沿计划执行期间完成的闭合。
+
+| 改动 | 新图筛选胜场（基线 → 候选） | 配对累计净分变化 | 触发和留出结果 |
+| --- | ---: | ---: | --- |
+| 单格缺口引导 | 3 → 2 | +165 | 发现 144 条额外路线，零次入选 |
+| 风场闭合安全复算 | 3 → 1 | −34 | 验证 9 次，零次否决或改走 |
+| 领地保有评分 | 3 → 5 | +1623 | 57 次选线、30 次沿计划闭合；留出 1 → 1，+1375 |
+| 局部风场描线时序 | 3 → 4 | +930 | 1 次选线；留出 1 → 1，+97，2 次选线、1 次闭合 |
+| 同一步同步闭合 | 3 → 1 | −193 | 零次实战改走 |
+| 先夺对手返程点 | 3 → 1 | −173 | 零次实战改走 |
+| 安全路线续接 | 3 → 3 | +195 | 零次实际替换 |
+| 关闭开局诱攻 | 3 → 4 | +437 | 留出 1 → 4，+4897 |
+
+保有评分用对手近期可达、且未被己方领地夹护的新增格估计风险。本轮实现不展开完整的对手反抢计划。新图上的 25 回合保有比率提高，留出图上保有格总量提高，但保有比率略降。两批净分收益不能单独证明减少了反抢。缺口版仅验证单格封口。风场闭合版用参考引擎检查短路线闭合与生存，未为每个预期得分变化重新估值。同步闭合和夺返程点先通过构造局面，再进对照。固定搜索量复跑中，风场安全复算、同步闭合、先夺返程点和续接四种策略均与基线同比分，未产生动作覆盖。普通墙钟对局中，零覆盖版本的比分差异不能归因于策略规则。
+
+```sh
+python work/s60/verify_rule_strategy.py
+python work/s60/rule_benchmark.py history --out /tmp/rules-history.jsonl
+python work/s60/rule_benchmark.py fresh --out /tmp/rules-fresh.jsonl
+python work/s60/rule_benchmark.py holdout --variants retention wind-timing no-bait --out /tmp/rules-holdout.jsonl
+python work/s60/rule_benchmark.py history --fixed-search --variants sync-close steal-landing wind-close continuity --out /tmp/rules-fixed-history.jsonl
+python work/s60/challenge_candidates.py --rule-tests --seed 20261127367 --out /tmp/rules-six.jsonl
+```
+
+六强挑战用种子 `20261127367`，共 162 局（90 局现役互打，两项各 36 局挑战）。关闭诱攻版 24 胜 12 负，独立挑战第 1，对榜首 4–2。领地保有版 20 胜 16 负，独立挑战第 2，对榜首 2–4，266 次实际选线，146 次沿计划闭合。两个候选没有互打，正式榜单未发布。两者都没有单回合本地决策超过 200 毫秒。
+
+各组见 [普通复盘](rules-history.jsonl)、[首轮新图](rules-fresh.jsonl)、[独立留出图](rules-holdout.jsonl)、[固定搜索量复盘](rules-fixed-history.jsonl)、[具体路线与已执行动作](rules-route-trace.jsonl) 和 [六强挑战](rules-six.jsonl)。
+
+补打两候选的 6 局后，关闭诱攻版与领地保有版战成 3–3。关闭诱攻版先以 24 胜 12 负入榜，取代 `Python-Fast`；领地保有版随后以 19 胜 17 负入榜，取代 `Python-Wave`。最终关闭诱攻版与原榜首同为 23 胜 13 负，累计净分 +5049 对 +4890，关闭诱攻版排名第 1。补赛见 [直接交手](rules-promotion.jsonl)，完整赛果和校验凭据见联赛目录。
+
+## 单核、1 GiB 地址空间下的 Python 与 C++ 对照
+
+Linux 上将整个跑分进程树绑定一个逻辑 CPU，限制每个进程地址空间为 1 GiB。两方共享该核心，比赛串行。进程内 Python 调用与 C++ 驱动管道往返都从本地 Bot 调用入口计时，未经过 HTTP。测试模型也没有施加整个容器共享的 1 GiB 内存上限。
+
+冻结的 `Python-Bends-NoBait` 与只把对手可达搜索换成 C++ 的混合版，450 组可达掩码和各格最早距离完全相同。在 21、33、41 三张图上关闭墙钟截断后，两版的 450 步实战走法也一致。队列搜索模块的 P95 提速约 5.6–15.5 倍。正常预算下，共进行 30 局，三张图各换座。
+
+| 对局 | 首方战绩 |
+| --- | --- |
+| Python 对 S53 | 3 胜 3 负 |
+| 混合版对 S53 | 3 胜 3 负 |
+| Python 对 S60-original | 2 胜 4 负 |
+| 混合版对 S60-original | 2 胜 4 负 |
+| Python 对混合版 | 3 胜 3 负 |
+
+逐局延迟分位数取中位。Python 的 P95/P99 为 9.11/11.73 ms，混合版为 7.30/9.89 ms。两者的最大本地调用耗时分别为 58.58/27.15 ms。S53 的 P95/P99 为 0.84/1.16 ms，S60-original 为 0.98/1.38 ms。这两个 C++ 版本是不同策略。全程无超过 200 ms 的调用。C++ 子进程峰值驻留内存约 2.8 MiB；Python 跑分进程峰值约 116 MiB，包含参考引擎、双方 Python 策略和缓存，不能作为 Python Bot 的单独内存。
+
+另以 450 组可达掩码与最快返程距离核对 `Python-Wave` 的位图搜索。依次在 21、33、41、65、100 棋盘测得 C++ 混合接口 P95 为 64、152、201、409、746 微秒，Python 位图为 112、136、160、206、428 微秒。该对照的输出是当前策略所需的累计可达掩码与最快返程距离。它没有改变现役 Bot，也未进行整局对战。
+
+本轮保留 Python 榜首。C++ 整体延迟较低的观测来自历史策略，单独替换可达搜索降低了榜首的调用延迟，尚未增加胜局。可达搜索值得优先测试 Python 位图替换，整套策略移植仍需单独评估。见 [单核实战数据](hardware-1core.jsonl) 和 [位图搜索对照](hardware-wave-kernel.jsonl)。
+
+```sh
+cpu=$(awk '/^Cpus_allowed_list:/ {print $2}' /proc/self/status | cut -d, -f1 | cut -d- -f1)
+taskset -c "$cpu" prlimit --as=1073741824:1073741824 -- python work/s60/hardware_benchmark.py --out /tmp/hardware-1core.jsonl
+taskset -c "$cpu" prlimit --as=1073741824:1073741824 -- python work/s60/hardware_benchmark.py --wave-kernel-only --out /tmp/hardware-wave-kernel.jsonl
+```

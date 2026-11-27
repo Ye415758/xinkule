@@ -88,10 +88,13 @@ def run_match(job, *, track_territory=False, track_experiment=False, record_comm
     front = {}
     streams = [[], []]
     timeline = []
+    route_decisions = []
     if track_experiment:
         spawn_distances = [board.distances(board.calib[1 - s]) for s in (0, 1)]
     with ExitStack() as handles:
         bots = [make_bot(spec, board, i, turns, timeout, handles) for i, spec in enumerate(participants)]
+        observers = ([getattr(getattr(bot, "strategy", None), "observe_outcome", None)
+                      for bot in bots] if track_experiment else ())
         init_roundtrip = [round(bot.init_us, 3) if isinstance(bot, CppBot) else None for bot in bots]
         for _ in range(played):
             scores = tuple(game.score(i) for i in (0, 1))
@@ -103,9 +106,18 @@ def run_match(job, *, track_territory=False, track_experiment=False, record_comm
                 if local is not None:
                     driver_roundtrips[i].append(local)
             turn_events = game.step(commands)
+            for observe in observers:
+                if observe is not None:
+                    observe(turn_events)
             if record_commands:
                 for stream, command in zip(streams, commands):
                     stream.append(command)
+                for seat_index, bot in enumerate(bots):
+                    decision = getattr(getattr(bot, "strategy", None), "selected_rule", None)
+                    if decision:
+                        rule, path = decision
+                        route_decisions.append({"turn": game.turn, "seat": seat_index,
+                                                "rule": rule, "route": "".join("URDL"[d] for d in path)})
                 if turn_events:
                     timeline.append({"turn": game.turn, "events": turn_events,
                                      "score": [game.score(s) for s in (0, 1)]})
@@ -136,7 +148,8 @@ def run_match(job, *, track_territory=False, track_experiment=False, record_comm
         "init_roundtrip_us": init_roundtrip, **game.metrics(),
         **({"territory": ledger.stats} if ledger is not None else {}),
         **({"experiment": counters, "first_close": first_close, "front": front} if track_experiment else {}),
-        **({"commands": ["".join(stream) for stream in streams], "timeline": timeline}
+        **({"commands": ["".join(stream) for stream in streams], "timeline": timeline,
+            "route_decisions": route_decisions}
            if record_commands else {}),
     }
 

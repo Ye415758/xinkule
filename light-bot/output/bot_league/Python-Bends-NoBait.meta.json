@@ -1,0 +1,51 @@
+{
+  "labels": [
+    "Python-Bait-Bends",
+    "Python-Frontier",
+    "Python-Bait-Frontier",
+    "Python-leading",
+    "Python-Wave",
+    "Python-Fast",
+    "Python-Bends-NoBait"
+  ],
+  "incumbent": [
+    "Python-Bait-Bends",
+    "Python-Frontier",
+    "Python-Bait-Frontier",
+    "Python-leading",
+    "Python-Wave",
+    "Python-Fast"
+  ],
+  "seed": 20261127367,
+  "snapshots": {
+    "Python-Bait-Bends": {
+      "Python-Bait-Bends.py": "ec4c74b591ff87bb618b69052863df42a8f23fa3a1323624b6d8687d990711a3",
+      "spec.json": "75a7e97c2b2319b392a2751d11d4a9f55b8a793f04c48254dde9c3a783562472"
+    },
+    "Python-Frontier": {
+      "spec.json": "57a95864ae4e8f57c67d4469ca64ef12651a27021eb0264933a301672325409b",
+      "strategy_frontier.py": "2046302bf5a5885c23cba33022b65fb1a71459db53f28946d9d53324e143b604"
+    },
+    "Python-Bait-Frontier": {
+      "Python-Bait-Frontier.py": "2c9b2f18d23a7f24de00a047309fc27af36b971b29e17545d8ce2a7d986506c3",
+      "spec.json": "e2a958bf8647bcfd4c9a85c61b9c2d1202f543aa1b1962347d5374513ece3ffa"
+    },
+    "Python-leading": {
+      "spec.json": "26bdbeb7501cfcb0c6e3d4a6939c5641c77a73ad7932d27342a12dd9fe5249cc",
+      "strategy_leading.py": "41dd3bd77b34db9fc46073f5e376c3e803d744e6d7876cb84764d9a09573eb98"
+    },
+    "Python-Wave": {
+      "spec.json": "a00b76d81057ab58264d8e79e405e254873d10760b6f59d0537bfd1480f2ac77",
+      "strategy_wave.py": "02587cc8b0e6ab03be146677d18b33812807ef68b8d10c2611f9ababa0502e27"
+    },
+    "Python-Fast": {
+      "spec.json": "c2d545b17c237ca272d3a71e77fed215e73edf9bd691da4b2f1fdb8d7e5a11ab",
+      "strategy_fast.py": "9b31775efb74d2319936e4f284521b9713a712c94e97bfac108529a0ce5759f3"
+    },
+    "Python-Bends-NoBait": {
+      "Python-Bends-NoBait.py": "f4c17c4fa41460d54343cd47d75d9f1546fde67069e64ebcfb1ea41943c8563c",
+      "spec.json": "239c8dfb5981d1f7d6aa5887df4337fbd0faae1b2d51d1694fdea21afbce797c"
+    }
+  },
+  "log_sha256": "2a0b1cf14c96637af84ebe3ea173f9a9173d231fa7762c5e985627459aa17f2e"
+}

@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 from league import POOL, at_seat, compile_driver, random_cases, run_match
 from matchup_benchmark import FEATURES, FOLLOWUPS, export, source_record
+from rule_benchmark import VARIANTS as RULE_VARIANTS
 
 ROUTE_CANDIDATES = {
     "Python-Bait-Bends": ("bait", "bends"),
@@ -51,13 +52,20 @@ def main():
     suites = parser.add_mutually_exclusive_group()
     suites.add_argument("--route-tests", action="store_true")
     suites.add_argument("--bends-tests", action="store_true")
+    suites.add_argument("--rule-tests", action="store_true")
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     active = json.loads((POOL / "standings.json").read_text())["active"]
-    candidates = (BENDS_CANDIDATES if args.bends_tests else ROUTE_CANDIDATES if args.route_tests else
-                  {name: (name,) for name in FEATURES + FOLLOWUPS})
+    candidates = {name: (name,) for name in FEATURES + FOLLOWUPS}
+    if args.route_tests:
+        candidates = ROUTE_CANDIDATES
+    elif args.bends_tests:
+        candidates = BENDS_CANDIDATES
+    elif args.rule_tests:
+        candidates = {"Python-Bends-Retain": RULE_VARIANTS["retention"],
+                      "Python-Bends-NoBait": RULE_VARIANTS["no-bait"]}
     cases = random_cases(args.seed)
     with TemporaryDirectory() as temp, args.out.open("x", encoding="utf-8") as log:
         root = Path(temp)
@@ -91,7 +99,7 @@ def main():
         ]
         rows = []
         with ProcessPoolExecutor(max_workers=args.jobs) as pool:
-            for row in pool.map(partial(run_match, track_experiment=args.route_tests or args.bends_tests), jobs):
+            for row in pool.map(partial(run_match, track_experiment=args.route_tests or args.bends_tests or args.rule_tests), jobs):
                 if not row["completed"]:
                     raise RuntimeError("incomplete challenge match")
                 rows.append(row)

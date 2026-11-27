@@ -36,6 +36,10 @@ def export(path, features):
     if "commit-safe" in features:
         source += "\n\n" + Path(__file__).with_name("route_commitment.py").read_text(encoding="utf-8")
         parent = "CommitmentStrategy"
+    if set(features).intersection(("gaps", "wind-close", "wind-timing", "retain", "sync", "landing")):
+        source += "\n\n" + CONTINUATION.read_text(encoding="utf-8")
+        source += "\n\n" + Path(__file__).with_name("rule_strategy.py").read_text(encoding="utf-8")
+        parent = "RuleStrategy"
     source += f"\n\nclass Strategy({parent}):\n    features = frozenset({tuple(features)!r})\n"
     path.write_text(source, encoding="utf-8")
 
