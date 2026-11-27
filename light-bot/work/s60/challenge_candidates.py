@@ -18,6 +18,12 @@ ROUTE_CANDIDATES = {
     "Python-Bait-Defense": ("bait", "long-defense"),
 }
 
+BENDS_CANDIDATES = {
+    "Python-Bends-Commit": ("bait", "bends", "commit-safe"),
+    "Python-Bends-Frontier": ("bait", "bends", "frontier"),
+    "Python-Bends-Combined": ("bait", "bends", "frontier", "commit-safe"),
+}
+
 
 def report(rows, active, candidate):
     stats = {name: Counter(wins=0, losses=0, draws=0, margin=0, above_200ms=0)
@@ -42,13 +48,15 @@ def report(rows, active, candidate):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--route-tests", action="store_true")
+    suites = parser.add_mutually_exclusive_group()
+    suites.add_argument("--route-tests", action="store_true")
+    suites.add_argument("--bends-tests", action="store_true")
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     active = json.loads((POOL / "standings.json").read_text())["active"]
-    candidates = (ROUTE_CANDIDATES if args.route_tests else
+    candidates = (BENDS_CANDIDATES if args.bends_tests else ROUTE_CANDIDATES if args.route_tests else
                   {name: (name,) for name in FEATURES + FOLLOWUPS})
     cases = random_cases(args.seed)
     with TemporaryDirectory() as temp, args.out.open("x", encoding="utf-8") as log:
@@ -83,7 +91,7 @@ def main():
         ]
         rows = []
         with ProcessPoolExecutor(max_workers=args.jobs) as pool:
-            for row in pool.map(partial(run_match, track_experiment=args.route_tests), jobs):
+            for row in pool.map(partial(run_match, track_experiment=args.route_tests or args.bends_tests), jobs):
                 if not row["completed"]:
                     raise RuntimeError("incomplete challenge match")
                 rows.append(row)

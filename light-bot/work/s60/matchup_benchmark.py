@@ -33,6 +33,9 @@ def export(path, features):
     if set(features).intersection(("bends", "long-defense")):
         source += "\n\n" + ROUTE_EXTENSION.read_text(encoding="utf-8")
         parent = "RouteStrategy"
+    if "commit-safe" in features:
+        source += "\n\n" + Path(__file__).with_name("route_commitment.py").read_text(encoding="utf-8")
+        parent = "CommitmentStrategy"
     source += f"\n\nclass Strategy({parent}):\n    features = frozenset({tuple(features)!r})\n"
     path.write_text(source, encoding="utf-8")
 

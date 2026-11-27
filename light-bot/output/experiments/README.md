@@ -129,4 +129,30 @@ python work/s60/challenge_candidates.py --route-tests --seed 2026112917 --out /t
 | 诱攻加中线短圈 | 20 胜 16 负 | 4–2 | 补赛后 19 胜 17 负，第 3，取代原诱攻版 |
 | 提前断线 | 14 胜 20 负 2 平 | 4–2 | 补赛后 13 胜 23 负，第 7 |
 
-最终榜首为 `Python-Bait-Bends`，最新一轮 24 胜 12 负，对 `Python-Bait-Frontier` 赢 4–2。两份正式挑战日志各含 126 局。提前断线在初轮报出 65 次威胁，未找到符合安全条件的断线路线。四局历史复跑与初轮都没有实际覆盖行动，不能把胜负差异归因于提前断线。三种候选在初轮均未超过单回合 200 毫秒本地决策时间。
+最终榜首为 `Python-Bait-Bends`，最新一轮 24 胜 12 负，对 `Python-Bait-Frontier` 战成 3–3。两份正式挑战日志各含 126 局。提前断线在初轮报出 65 次威胁，未找到符合安全条件的断线路线。四局历史复跑与初轮都没有实际覆盖行动，不能把胜负差异归因于提前断线。三种候选在初轮均未超过单回合 200 毫秒本地决策时间。
+
+## 折线续接与中线短圈
+
+在冻结的 `Python-Bait-Bends` 上分别测试安全路线续接、加入原中线短圈估值，以及两者同时启用。续接仅在当前回合实际选择了已评分且通过风险检查的新路线时生效。新旧路线首步相同且后续动作不同时，保存新路线的后半段。
+
+30×30 纵向风场历史复跑记录每步指令。普通墙钟预算下，各次对局的搜索截止可能不同。再关闭双方的墙钟截断、保留搜索展开上限后，原版和续接版两席均为 −874、−1038 分，折线加短圈版和双改动版均为 −318、+578 分。这次复跑没有触发安全续接替换。固定搜索量仅用于归因，晋级对局继续使用正常时间预算。
+
+独立对照使用 26×26 与 39×39 新地图，对冻结的 `Python-Frontier` 和不同打法的 `forcing-rival` 换边测试。与基线胜局相同且净分提高，或直接增加胜局，视为独立对照有正向结果。正式挑战使用独立种子 `2026113019`，每个候选对现役六强打 36 局，另共用现役之间的 90 局。晋级需同时通过独立对照与正式挑战。补赛若需要，也沿用正式挑战的地图和座位配置。
+
+```sh
+python work/s60/verify_route_commitment.py
+python work/s60/bends_diagnostics.py replay --out /tmp/bends-next-replay.jsonl
+python work/s60/bends_diagnostics.py replay --fixed-search --out /tmp/bends-next-fixed-replay.jsonl
+python work/s60/bends_diagnostics.py screen --out /tmp/bends-next-screen.jsonl
+python work/s60/challenge_candidates.py --bends-tests --seed 2026113019 --out /tmp/bends-next-challenges.jsonl
+```
+
+| 候选 | 独立对照胜局（基线 → 候选） | 正式挑战 | 决定 |
+| --- | ---: | ---: | --- |
+| 安全路线续接 | 3 → 4 | 18 胜 18 负，第 5 | 36 局中零次续接替换，成绩差异无法归因于新功能 |
+| 折线加中线短圈 | 3 → 5 | 11 胜 25 负，第 7 | 独立对照收益未在正式挑战复现 |
+| 双改动 | 3 → 6 | 12 胜 24 负，第 7 | 同样零次续接替换，且未进前六 |
+
+正式随机用例为 25×25 纵向风场 600 回合、32×32 原生风场 800 回合、35×35 原生风场 600 回合。各候选均无单回合本地决策超过 200 毫秒。现役六强保留。新路线续接通过构造用例，本轮对局没有验证其实战收益。
+
+结果见 [历史复跑](bends-next-replay.jsonl)、[固定搜索量复跑](bends-next-fixed-replay.jsonl)、[独立对照](bends-next-screen.jsonl) 和 [正式挑战](bends-next-challenges.jsonl)。
