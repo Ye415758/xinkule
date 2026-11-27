@@ -1,83 +1,83 @@
 {
   "active": [
-    "S53",
-    "S60-R2",
+    "Python-Escape",
     "Python-leading",
     "Python-Fast",
     "Python-Wave",
+    "S53",
     "S60-original"
   ],
   "candidates": {
-    "S60-R2": {
-      "wins": 21,
-      "losses": 15,
+    "S53": {
+      "wins": 17,
+      "losses": 19,
       "draws": 0,
-      "margin": 3780,
+      "margin": -2418,
       "over_200ms": 0
     },
-    "S53": {
-      "wins": 22,
-      "losses": 14,
+    "S60-R2": {
+      "wins": 16,
+      "losses": 20,
       "draws": 0,
-      "margin": 4062,
+      "margin": -5269,
       "over_200ms": 0
     },
     "Python-leading": {
-      "wins": 20,
-      "losses": 16,
+      "wins": 18,
+      "losses": 18,
       "draws": 0,
-      "margin": -218,
+      "margin": 2492,
       "over_200ms": 0
     },
     "Python-Fast": {
-      "wins": 20,
-      "losses": 16,
+      "wins": 18,
+      "losses": 18,
       "draws": 0,
-      "margin": -218,
-      "over_200ms": 0
-    },
-    "S60-original": {
-      "wins": 15,
-      "losses": 21,
-      "draws": 0,
-      "margin": -1850,
-      "over_200ms": 0
-    },
-    "S54": {
-      "wins": 8,
-      "losses": 28,
-      "draws": 0,
-      "margin": -5338,
+      "margin": 2492,
       "over_200ms": 0
     },
     "Python-Wave": {
-      "wins": 20,
-      "losses": 16,
+      "wins": 18,
+      "losses": 18,
       "draws": 0,
-      "margin": -218,
+      "margin": 2492,
+      "over_200ms": 0
+    },
+    "S60-original": {
+      "wins": 17,
+      "losses": 19,
+      "draws": 0,
+      "margin": -3562,
+      "over_200ms": 0
+    },
+    "Python-Escape": {
+      "wins": 22,
+      "losses": 14,
+      "draws": 0,
+      "margin": 3773,
       "over_200ms": 0
     }
   },
   "cases": [
     [
-      1106116511,
+      1979696445,
       "vertical",
       600,
-      25
+      27
     ],
     [
-      696795386,
-      "vertical",
-      800,
-      31
-    ],
-    [
-      1327753366,
+      1691645068,
       "horizontal",
+      800,
+      32
+    ],
+    [
+      244196137,
+      "vertical",
       600,
       37
     ]
   ],
-  "suite_seed": 3769394150786087787,
-  "match_log": "Python-Wave.jsonl"
+  "suite_seed": 20261128,
+  "match_log": "Python-Escape.jsonl"
 }
