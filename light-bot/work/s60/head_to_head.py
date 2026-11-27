@@ -75,7 +75,7 @@ class TerritoryLedger:
                 sample["owned"] += sum(game.owner[cell] == seat for cell in cells)
 
 
-def run_match(job, *, track_territory=False, track_experiment=False):
+def run_match(job, *, track_territory=False, track_experiment=False, record_commands=False):
     group, participants, seat, seed, profile, turns, played, timeout, *dimensions = job
     board = practice_map(seed, profile, *dimensions)
     game = Game(board, max_turns=turns)
@@ -86,6 +86,8 @@ def run_match(job, *, track_territory=False, track_experiment=False):
     checkpoints = {}
     first_close = [None, None]
     front = {}
+    streams = [[], []]
+    timeline = []
     if track_experiment:
         spawn_distances = [board.distances(board.calib[1 - s]) for s in (0, 1)]
     with ExitStack() as handles:
@@ -101,6 +103,12 @@ def run_match(job, *, track_territory=False, track_experiment=False):
                 if local is not None:
                     driver_roundtrips[i].append(local)
             turn_events = game.step(commands)
+            if record_commands:
+                for stream, command in zip(streams, commands):
+                    stream.append(command)
+                if turn_events:
+                    timeline.append({"turn": game.turn, "events": turn_events,
+                                     "score": [game.score(s) for s in (0, 1)]})
             if ledger is not None:
                 ledger.record(game, turn_events)
             for event in turn_events:
@@ -128,6 +136,8 @@ def run_match(job, *, track_territory=False, track_experiment=False):
         "init_roundtrip_us": init_roundtrip, **game.metrics(),
         **({"territory": ledger.stats} if ledger is not None else {}),
         **({"experiment": counters, "first_close": first_close, "front": front} if track_experiment else {}),
+        **({"commands": ["".join(stream) for stream in streams], "timeline": timeline}
+           if record_commands else {}),
     }
 
 
