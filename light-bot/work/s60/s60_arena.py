@@ -127,8 +127,11 @@ class CppBot:
 
 
 def compile_driver(header, binary, mode, cxx, flags):
-    command = [cxx, "-std=c++17", "-O3", "-DNDEBUG", "-Wall", "-Wextra", "-Wpedantic",
-               f"-I{HERE}", f'-DS60_STRATEGY_HEADER="{header.resolve().as_posix()}"']
+    command = [cxx]
+    if Path(cxx).stem.lower() == "zig":
+        command.append("c++")
+    command.extend(["-std=c++17", "-O3", "-DNDEBUG", "-Wall", "-Wextra", "-Wpedantic",
+                    f"-I{HERE}", f'-DS60_STRATEGY_HEADER="{header.resolve().as_posix()}"'])
     if mode is not None:
         command.append(f"-DS60_MODE={mode}")
     if os.name == "nt":
