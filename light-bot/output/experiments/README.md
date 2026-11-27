@@ -23,3 +23,82 @@
 Python-Escape 用新随机种子 `20261128` 完成第三轮 126 局，地图边长为 27、32、37。它以 22 胜 14 负排名第一，原榜内三个 Python 版本各 18 胜 18 负。Python-Escape 分别以 4 比 2 赢得与这三个版本的直接对抗。它在本轮参加的 36 局中没有单次决策超过 200 毫秒。
 
 这些数据来自本地参考引擎。Python 规划受实际时钟预算约束，机器负载会影响搜索范围和逐局比分。耗时栏记录策略调用时间，正式比赛还要计入 HTTP 往返。
+
+## 开局试探与中局推进对照
+
+基线为六强榜中冻结的 `Python-Escape`。每个候选分别与基线对阵同一陪练，使用同地图、同回合上限、同座位。陪练包括大框扩张的 `boxer`、两种追击型策略 `pressure-rival` 和 `forcing-rival`，以及偏向频繁收圈的 `greedy`。筛选在 21×21 和 32×32 的存档地图上各交换座位，策略按 600 回合规划，统一在第 160 回合截取。表中前四行是截取时按本地引擎判定的胜局数。每个候选有 16 场配对，四个候选共用 16 场基线对局。
+
+| 候选 | 基线 → 候选胜局 | 配对累计净分变化 | 观察与决定 |
+| --- | ---: | ---: | --- |
+| 开局自适应 | 11 → 10 | −309 | 近处追击信号和反侧偏好改变 32 次候选路线选择。第 50 回合净分差 −3，第 100 回合 −135。此次选线规则不启用。 |
+| 诱攻与对撞 | 11 → 12 | +93 | 10 次选中带短圈退路的试探，没有强制对撞触发。进入留出对照。 |
+| 中线短圈 | 11 → 8 | −476 | 加权改变 21 次候选路线选择。第 100 回合净分差 +117，随后回落。此次短圈奖励不启用。 |
+| 主动坠落反打 | 11 → 11 | 0 | 两次达到搜索门槛，都未证明主动坠落后可以在对手闭圈前完成断线。策略在这批实战中没有选择主动坠落。 |
+| 诱攻与对撞，600 回合留出测试 | 11 → 10 | −227 | 29×29 和 41×41 的新种子，16 场配对。第 450 回合累计净分差 +607，终局反转。三次选中试探路线，没有强制对撞触发。此次诱攻规则不启用。 |
+
+各候选在上述对局中均无单回合本地决策超过 200 毫秒。记录包含首圈闭合时点、从对方出生点量出的领地前沿、阶段比分、断线和坠落次数，以及新占格 25 和 50 回合后的保有统计。路线触发计数记录候选选线阶段的改选，接下来仍可被即时战术覆盖。实验用前 70 回合作为开局观察窗口，按方向和距离近似识别逼线。常规选线按整回合保守估算风险，对撞和主动坠落则调用参考引擎逐步结算。主动坠落搜索有深度和耗时上限。用例验证了重启踩线及对手能先闭圈时的否决，但这批对局没有验证实战收益。
+
+保留四个候选作为可复现实验。此次没有候选达到晋级条件，因此保留当前推荐与六强榜。逐局数据见 [筛选记录](matchup-screen.jsonl) 和 [留出记录](matchup-bait-holdout.jsonl)。
+
+在 `light-bot/` 下运行：
+
+```sh
+python work/s60/verify_matchup.py
+python work/s60/matchup_benchmark.py --turns 160 --jobs 2 --out /tmp/matchup-screen.jsonl
+python work/s60/matchup_benchmark.py --cases holdout --variants bait --jobs 2 --out /tmp/matchup-bait-holdout.jsonl
+python work/s60/matchup_benchmark.py --variants bait --export /tmp/strategy_bait.py
+```
+
+## 首圈诱攻、双闭圈、描线时序与守领先
+
+沿用冻结的 `Python-Escape` 基线，与 `boxer`、`pressure-rival` 和 `forcing-rival` 在同地图、同座位比较。四项各自启用。首批在 21×21 和 32×32 地图完成 60 局。随后在未参与调参的 35×35 和 41×41 新地图上，复测三个首批增加胜局的候选，共 48 局。所有主对照均打满 600 回合。每一组候选有 12 场配对。
+
+四项实现和验证用例如下：
+
+- **首圈诱攻**只允许改变一次首圈起手。长路线必须比原计划至少多 5 净分，且同方向有较短的安全退路。下一回合重新评估长路线，首圈闭合或坠落后回到基线逻辑。试探与对撞分开，本轮不启用强制对撞。
+- **双闭圈估值**只给最高分的几条安全路线多看一圈。按第一圈实际落点和朝向、预计领地、对手可达区，搜索最多 8 回合的短圈，将其收益作为有限的加分。第二圈使用投影棋盘。
+- **描线时序**只重新检查少量高收益路线。沿合法方向推进对手可移动的位置，按风场两步分别比对描线生成、清除及碰撞。仍对相邻和互换位置采取保守判断。推演未包含对手途中主动坠落后重启及未来闭圈导致的领地变化。
+- **守领先**在最后 200 回合中，针对已暴露且潜在净分足够的对手长线，比较当前及下一回合的双向回应。用参考引擎结算，只在可保住生存且最差分差能明显改善时改走。此实现关注最迟下一回合兑现的威胁。
+
+复跑命令，在 `light-bot/` 下运行：
+
+```sh
+python work/s60/verify_continuation.py
+python work/s60/matchup_benchmark.py --variants first-circle two-circles trail-timing protect-lead --opponents boxer pressure-rival forcing-rival --jobs 2 --out /tmp/continuation-full.jsonl
+python work/s60/matchup_benchmark.py --cases fresh --variants two-circles trail-timing protect-lead --opponents boxer pressure-rival forcing-rival --jobs 2 --out /tmp/continuation-holdout.jsonl
+python work/s60/continuation_replay.py fork --out /tmp/continuation-probe-forks.jsonl
+python work/s60/continuation_replay.py fork --probe-extra-slack 1.5 --out /tmp/continuation-probe-relaxed.jsonl
+python work/s60/continuation_replay.py reversal --out /tmp/continuation-reversal-replay.jsonl
+python work/s60/continuation_replay.py defense --out /tmp/continuation-defense-forks.jsonl
+```
+
+### 对照结果
+
+| 候选 | 21×21／32×32 胜局与净分变化 | 35×35／41×41 留出胜局与净分变化 |
+| --- | --- | --- |
+| 首圈诱攻 | 7 → 7，0；0 次触发 | 按局面分叉检查，见下 |
+| 双闭圈估值 | 7 → 9，−345；99 次路线重选 | 11 → 6，−3241；81 次路线重选 |
+| 描线时序 | 7 → 8，+148；13 次路线重选 | 11 → 9，−426；4 次路线重选 |
+| 守领先 | 7 → 8，−317；20 次动作覆盖 | 11 → 7，−916；120 次进入评估，0 次动作覆盖 |
+
+胜局列为相同配置下基线与候选各自的胜局，净分为所有配对终局分差变化之和。路线重选发生在候选评分阶段，后续即时战术仍可覆盖。主对照中四个候选均未出现单回合本地决策超过 200 毫秒。守领先的最高单回合耗时约 115.5 毫秒。
+
+严格首圈条件在四张地图与三个陪练的 24 个开局检查中未找到可分叉的起手。保持短圈安全门槛与长圈最低收益，放宽短圈与基线估值的容许差额后，得到 3 个同状态分叉，均从第 1 回合开始。其中对 `boxer` 的一局首圈由第 12 回合积累 21 分变成第 14 回合积累 27 分，终局胜差却从 +424 降到 +380。其余两局首圈和终局比分相同。此门槛仍作为诊断保留。
+
+两场历史翻盘的逐回合复跑定位到了大闭圈。对 `pressure-rival` 的第 479 回合，领先从 +249 降到 +79，随后第 513 回合由 +68 变为 −12。对 `forcing-rival` 的第 600 回合，对手闭圈使领先从 +196 变成 −23。从第 401 回合分叉接入守领先时，这两局都未触发动作覆盖。分叉中的终局差别不能归因于守势动作，现有策略按实际时间截断搜索，运行时长可改变搜索结果。
+
+四项均留在实验代码。双闭圈与守领先的本版不启用，时序版暂不晋级，首圈严格版条件过窄。现役推荐和六强榜保持原版本。
+
+逐局记录见 [首批](continuation-full.jsonl)、[留出](continuation-holdout.jsonl)、[首圈严格分叉](continuation-probe-forks.jsonl)、[放宽分叉](continuation-probe-relaxed.jsonl)、[翻盘复跑](continuation-reversal-replay.jsonl) 和 [守势分叉](continuation-defense-forks.jsonl)。
+
+时序版另在两张留出地图上单独对 `pressure-rival` 交换座位，双方禁用墙钟截断、保留搜索展开上限。基线 3 胜，时序版 2 胜，累计净分差 −248，触发 1 次路线重选。这个诊断仅覆盖 4 场配对，不计入主对照。见 [固定搜索量诊断](continuation-timing-fixed-search.jsonl)。
+
+```sh
+python work/s60/matchup_benchmark.py --cases fresh --variants trail-timing --opponents pressure-rival --fixed-search --jobs 2 --out /tmp/continuation-timing-fixed-search.jsonl
+```
+
+## 六强更新
+
+使用随机套件 `2026112809` 的 25×25、28×28、40×40 地图。先发布诱攻版的完整挑战，`Python-Bait` 以 22 胜 14 负取代 `S60-original`。补打 `Python-Bait` 与 `Python-Frontier` 的 6 局，诱攻版以 4 比 2 胜出。再按更新后的六强结算中线短圈版挑战，`Python-Frontier` 以 20 胜 16 负取代 `Python-Escape`。两轮均按原联赛程序校验 126 局并计算排名。
+
+逐局结果见 [诱攻版挑战](../bot_league/Python-Bait.jsonl) 和 [中线短圈版挑战](../bot_league/Python-Frontier.jsonl)。

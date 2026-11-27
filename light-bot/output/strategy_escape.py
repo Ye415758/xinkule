@@ -114,6 +114,10 @@ class Strategy:
         tactics = self._tactics(game, heading, margin, remaining)
         best_survival = max(result[0] for result in tactics.values())
         options = tuple(d for d, result in tactics.items() if result[0] == best_survival)
+        special = self._special_move(game, pos, tactics, remaining, start)
+        if special is not None:
+            self._remember(pos, (special,), old_plan)
+            return DIRECTIONS[special]
         if len(options) == 1 or best_survival == 0 or remaining == 1:
             direction = max(options, key=tactics.__getitem__)
             self._remember(pos, (direction,), old_plan)
@@ -157,7 +161,8 @@ class Strategy:
             old_plan, old_trail = old_route
             exposure = POPCOUNT(old_trail & threats[len(old_plan)])
             # Keep a safe route to avoid wasting turns by switching plans.
-            if exposure == 0 and remaining > 40 and max(tactics[d][1] for d in options) <= 5:
+            if (exposure == 0 and remaining > 40 and max(tactics[d][1] for d in options) <= 5
+                    and self._keep_route(game, old_plan)):
                 self._remember(pos, old_plan)
                 return DIRECTIONS[old_plan[0]]
         else:
@@ -168,6 +173,7 @@ class Strategy:
         best_plan = ()
         safe_return = ()
         safe_rank = None
+        evaluated = []
         if old_route:
             best_plan = old_plan
             best_value = self._route_value(
@@ -184,6 +190,7 @@ class Strategy:
             value = self._route_value(
                 capture_trail, len(directions), home, enemy_home, scores, threats, caution, remaining
             )
+            evaluated.append((value, directions, capture_trail))
             if urgent_return and not capture_trail & threats[len(directions)]:
                 rank = len(directions), -value
                 if safe_rank is None or rank < safe_rank:
@@ -194,6 +201,10 @@ class Strategy:
         if safe_return:
             self._remember(pos, safe_return)
             return DIRECTIONS[safe_return[0]]
+
+        best_value, best_plan = self._choose_route(
+            game, pos, home, enemy_home, threats, evaluated, best_value, best_plan
+        )
 
         # React to nearby exposed enemy trails that can be cut before a return.
         attack = self._intercept(pos, options, home, trail, enemy_trail, distances, game)
@@ -218,6 +229,15 @@ class Strategy:
         direction = self._fallback(pos, options, home, trail, threats, tactics)
         self._remember(pos, (direction,), old_plan)
         return DIRECTIONS[direction]
+
+    def _special_move(self, game, pos, tactics, remaining, start):
+        return None
+
+    def _keep_route(self, game, plan):
+        return True
+
+    def _choose_route(self, game, pos, home, enemy_home, threats, evaluated, value, plan):
+        return value, plan
 
     def _pursuit(self, pos, options, home, enemy_home, trail, enemy_trail,
                  threats, tactics, budget):
@@ -588,7 +608,7 @@ class Strategy:
     def _efficiency(turns, risk, caution):
         return (1 / (turns + 5) + 0.012) / (1 + caution * risk)
 
-    def _route_value(self, trail, turns, home, enemy_home, current, threats, caution, remaining):
+    def _claim(self, home, trail):
         # Flood from the boundary. Terrain blocks movement, while only owned cells
         # and the projected trail block this flood.
         wall = home | trail
@@ -599,7 +619,10 @@ class Strategy:
             wave = (((wave & self.from_left) << 1) | ((wave & self.from_right) >> 1)
                     | (wave << self.size) | (wave >> self.size)) & open_cells & ~outside
             outside |= wave
-        claim = self.capturable & ~(outside | home)
+        return self.capturable & ~(outside | home)
+
+    def _route_value(self, trail, turns, home, enemy_home, current, threats, caution, remaining):
+        claim = self._claim(home, trail)
         gain = self._scores(home | claim, enemy_home & ~claim) - current
         risk = POPCOUNT(trail & threats[turns])
         value = gain * self._efficiency(turns, risk, caution) - 0.045 * risk

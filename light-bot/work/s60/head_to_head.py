@@ -75,7 +75,7 @@ class TerritoryLedger:
                 sample["owned"] += sum(game.owner[cell] == seat for cell in cells)
 
 
-def run_match(job, *, track_territory=False):
+def run_match(job, *, track_territory=False, track_experiment=False):
     group, participants, seat, seed, profile, turns, played, timeout, *dimensions = job
     board = practice_map(seed, profile, *dimensions)
     game = Game(board, max_turns=turns)
@@ -84,6 +84,10 @@ def run_match(job, *, track_territory=False):
     act_times = [[], []]
     driver_roundtrips = [[], []]
     checkpoints = {}
+    first_close = [None, None]
+    front = {}
+    if track_experiment:
+        spawn_distances = [board.distances(board.calib[1 - s]) for s in (0, 1)]
     with ExitStack() as handles:
         bots = [make_bot(spec, board, i, turns, timeout, handles) for i, spec in enumerate(participants)]
         init_roundtrip = [round(bot.init_us, 3) if isinstance(bot, CppBot) else None for bot in bots]
@@ -102,8 +106,18 @@ def run_match(job, *, track_territory=False):
             for event in turn_events:
                 if event["t"] in events:
                     events[event["t"]][event["s"]] += 1
+                if track_experiment and event["t"] == "close" and first_close[event["s"]] is None:
+                    first_close[event["s"]] = game.turn
             if game.turn in (50, 100, 200, 300, 450, 600) or game.turn == played:
                 checkpoints[game.turn] = [game.score(0), game.score(1)]
+                if track_experiment:
+                    front[game.turn] = [max(distances[board.calib[s]]
+                                            - distances[k % board.size, k // board.size]
+                                            for k, owner in enumerate(game.owner) if owner == s)
+                                        for s, distances in enumerate(spawn_distances)]
+        if track_experiment:
+            counters = [dict(getattr(getattr(bot, "strategy", None), "experiment_counts", {}))
+                        for bot in bots]
     winner, reason = (game.winner, game.reason) if game.done else game.decide()
     return {
         "group": group, "participants": [label for label, language, path in participants],
@@ -113,6 +127,7 @@ def run_match(job, *, track_territory=False):
         "driver_roundtrips": [percentiles(samples) if samples else None for samples in driver_roundtrips],
         "init_roundtrip_us": init_roundtrip, **game.metrics(),
         **({"territory": ledger.stats} if ledger is not None else {}),
+        **({"experiment": counters, "first_close": first_close, "front": front} if track_experiment else {}),
     }
 
 
