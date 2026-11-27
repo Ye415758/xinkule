@@ -1,60 +1,60 @@
 {
   "active": [
-    "S60-R2",
     "S53",
+    "S60-R2",
     "Python-leading",
     "Python-Fast",
-    "S60-original",
-    "S54"
+    "Python-Wave",
+    "S60-original"
   ],
   "candidates": {
-    "Python-leading": {
-      "wins": 23,
-      "losses": 13,
+    "S60-R2": {
+      "wins": 21,
+      "losses": 15,
       "draws": 0,
-      "margin": 1465,
+      "margin": 3780,
       "over_200ms": 0
     },
     "S53": {
-      "wins": 24,
-      "losses": 12,
+      "wins": 22,
+      "losses": 14,
       "draws": 0,
-      "margin": 6339,
+      "margin": 4062,
       "over_200ms": 0
     },
-    "S60-R2": {
-      "wins": 24,
-      "losses": 12,
+    "Python-leading": {
+      "wins": 20,
+      "losses": 16,
       "draws": 0,
-      "margin": 6899,
-      "over_200ms": 0
-    },
-    "S60-original": {
-      "wins": 19,
-      "losses": 17,
-      "draws": 0,
-      "margin": 2069,
-      "over_200ms": 0
-    },
-    "S54": {
-      "wins": 12,
-      "losses": 24,
-      "draws": 0,
-      "margin": -1691,
-      "over_200ms": 0
-    },
-    "Python-S60": {
-      "wins": 1,
-      "losses": 35,
-      "draws": 0,
-      "margin": -17312,
+      "margin": -218,
       "over_200ms": 0
     },
     "Python-Fast": {
-      "wins": 23,
-      "losses": 13,
+      "wins": 20,
+      "losses": 16,
       "draws": 0,
-      "margin": 2231,
+      "margin": -218,
+      "over_200ms": 0
+    },
+    "S60-original": {
+      "wins": 15,
+      "losses": 21,
+      "draws": 0,
+      "margin": -1850,
+      "over_200ms": 0
+    },
+    "S54": {
+      "wins": 8,
+      "losses": 28,
+      "draws": 0,
+      "margin": -5338,
+      "over_200ms": 0
+    },
+    "Python-Wave": {
+      "wins": 20,
+      "losses": 16,
+      "draws": 0,
+      "margin": -218,
       "over_200ms": 0
     }
   },
@@ -79,5 +79,5 @@
     ]
   ],
   "suite_seed": 3769394150786087787,
-  "match_log": "Python-Fast.jsonl"
+  "match_log": "Python-Wave.jsonl"
 }
