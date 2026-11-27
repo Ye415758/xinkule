@@ -10,6 +10,7 @@
 | 按地图尺寸采样长矩形 | Python-leading，forcing-rival，32、48、64 | 2/6 → 3/6 | +264 |
 | 跳过互不干涉的重复战术推演 | Python-leading，boxer，63、64、65、100 | 4/8 → 3/8 | −8 |
 | 用位图推进对手可达范围 | Python-leading，boxer，48、65、100 | 0/6 → 2/6 | +1014 |
+| 用位图推进对手可达范围 | Python-Fast，pressure-rival，65、100 | 0/4 → 1/4 | +1900 |
 | 对手逼近描线时优先安全闭圈 | Python-Fast，pressure-rival 与 forcing-rival，32、48 | 3/8 → 4/8 | +409 |
 | 对手逼近描线时优先安全闭圈 | Python-Fast，相同陪练，留出地图 39、64 | 4/8 → 5/8 | +597 |
 
