@@ -1,0 +1,9 @@
+# 光点 Bot 本地接续
+
+先阅读赛题规则、补充材料和 output/bot_league/评测规则.md。现役源码位于 output/bot_league/versions/，榜单位于 output/bot_league/standings.json。当前随机地图榜单覆盖边长 25、31、37，Python-leading 20 胜 10 负。41×41 榜单独立归档。
+
+Windows 上建议通过 WSL 运行评测。评测脚本使用 fcntl 和管道 select，运行环境需要 Linux 或 WSL、Python 3 和支持 C++17 的 g++。本评测使用根据赛题片段重建的参考引擎，正式材料包另行保留。
+
+每个候选必须同六强在同一批随机棋盘上交换座位完成对抗，胜率高于末位才替换。运行命令为 python3 work/s60/league.py 版本名 源码路径。已有榜单可通过 --rebaseline 用新随机棋盘复测，可通过 --suite-seed 指定种子重放。现役四个 C++ 版本目前只支持最大 41×41，随机测试默认在 21–41 内抽样。地图生成器支持 21–100，后续先验证跨 64 位边界的模拟，再扩充六强评测尺寸。
+
+这份包保存源码和评测状态，浏览器聊天记录请在原对话中保留。

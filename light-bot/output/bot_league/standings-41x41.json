@@ -1,0 +1,72 @@
+{
+  "active": [
+    "S53",
+    "S54",
+    "S60-original",
+    "S60-R2",
+    "Python-leading",
+    "Python-S60"
+  ],
+  "candidates": {
+    "S60-R2": {
+      "wins": 16,
+      "losses": 12,
+      "draws": 2,
+      "margin": 3209,
+      "over_200ms": 0
+    },
+    "S60-original": {
+      "wins": 17,
+      "losses": 11,
+      "draws": 2,
+      "margin": 3062,
+      "over_200ms": 0
+    },
+    "S53": {
+      "wins": 22,
+      "losses": 8,
+      "draws": 0,
+      "margin": 4823,
+      "over_200ms": 0
+    },
+    "S54": {
+      "wins": 19,
+      "losses": 11,
+      "draws": 0,
+      "margin": 7738,
+      "over_200ms": 0
+    },
+    "Python-leading": {
+      "wins": 13,
+      "losses": 17,
+      "draws": 0,
+      "margin": -3072,
+      "over_200ms": 1
+    },
+    "Python-S60": {
+      "wins": 1,
+      "losses": 29,
+      "draws": 0,
+      "margin": -15760,
+      "over_200ms": 0
+    }
+  },
+  "cases": [
+    [
+      42,
+      "native",
+      600
+    ],
+    [
+      1001,
+      "native",
+      600
+    ],
+    [
+      1002,
+      "horizontal",
+      800
+    ]
+  ],
+  "match_log": "initial.jsonl"
+}

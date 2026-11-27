@@ -1,0 +1,76 @@
+{
+  "active": [
+    "Python-leading",
+    "S53",
+    "S60-R2",
+    "S60-original",
+    "S54",
+    "Python-S60"
+  ],
+  "candidates": {
+    "S53": {
+      "wins": 17,
+      "losses": 13,
+      "draws": 0,
+      "margin": 2469,
+      "over_200ms": 0
+    },
+    "S54": {
+      "wins": 16,
+      "losses": 14,
+      "draws": 0,
+      "margin": 466,
+      "over_200ms": 0
+    },
+    "S60-original": {
+      "wins": 16,
+      "losses": 14,
+      "draws": 0,
+      "margin": 1011,
+      "over_200ms": 0
+    },
+    "S60-R2": {
+      "wins": 17,
+      "losses": 13,
+      "draws": 0,
+      "margin": 1555,
+      "over_200ms": 0
+    },
+    "Python-leading": {
+      "wins": 20,
+      "losses": 10,
+      "draws": 0,
+      "margin": 1861,
+      "over_200ms": 0
+    },
+    "Python-S60": {
+      "wins": 4,
+      "losses": 26,
+      "draws": 0,
+      "margin": -7362,
+      "over_200ms": 0
+    }
+  },
+  "cases": [
+    [
+      1106116511,
+      "vertical",
+      600,
+      25
+    ],
+    [
+      696795386,
+      "vertical",
+      800,
+      31
+    ],
+    [
+      1327753366,
+      "horizontal",
+      600,
+      37
+    ]
+  ],
+  "suite_seed": 3769394150786087787,
+  "match_log": "random-3769394150786087787.jsonl"
+}
