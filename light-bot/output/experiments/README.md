@@ -344,9 +344,9 @@ python work/s60/match214_benchmark.py formal --candidates Python-Match214-Proxy
 Zone 对原版 `Python-Bends-NoBait` 3 比 3，对 `Python-Frontier` 5 比 1。新阵容补打 Zone 与大圈陪练的 6 局，双方 3 比 3。按现行发布规则，陪练没有入榜，公布榜单采用 Zone 晋级时完整评估的比分。每轮均通过 126 局赛程与冻结源码、日志哈希校验。见 [陪练对原六强](../bot_league/Python-Match214-Proxy-vs-old-six.jsonl)、[Zone 挑战](../bot_league/Python-Match214-Zone.jsonl)、[陪练对新六强](../bot_league/Python-Match214-Proxy.jsonl) 和 [最终榜单](../bot_league/standings.json)。
 
 
-## 现行测试地图池
+## 统一测试尺寸
 
-新比赛与算法对照统一使用 41×41。固定对照默认读 [六张独立地图](../test_maps/)，可按地图 ID 选择子集。正式联赛仍按套件种子抽三张 41×41 原生风场图，双座位，每局 600 回合。以上历史实验记录原来的地图和回合数。原局复跑依照对应历史日志或复盘脚本。
+新比赛与算法对照统一使用 41×41。固定对照默认读 [六张独立地图](../test_maps/)，可按地图 ID 选择子集。初版 41×41 正式套件使用三张原生风场图，双座位，每局 600 回合。历史实验记录原来的地图和回合数。原局复跑依照对应历史日志或复盘脚本。
 
 ## 大圈、中央争夺和逐方向比较
 
@@ -462,3 +462,33 @@ python work/s60/closure_benchmark.py holdout --out /tmp/closure-holdout.jsonl
 `Python-Directional-Reply-Escape` 在正式挑战 **21 胜 15 负**，按同胜场现役优先排第 4，替换 `Python-Match214-Zone`。对榜首 2 比 4，对组合版和长圈版均为 3 比 3。正式轮复用 90 局同套件已校验的现役对战并补打 36 局，126 局无本地决策超过 200 ms。
 
 详见 [开发组](closure-development.jsonl)、[留出组](closure-holdout.jsonl)、[正式挑战](../bot_league/Python-Directional-Reply-Escape.jsonl) 和 [六强榜](../bot_league/standings.json)。
+
+## 极端地图与规划审计
+
+正式套件升级为 `41x41-extreme-v1`。三张地图维持比赛规则规定的旋转对称地形、开放工坊区、可通行格连通性和等距风场标记。种子决定地图方向及题眼分布。下表的陷阱数按进入方向统计，指从加速格起步第一步可走、第二步撞障碍或出界。旧套件的种子和日志可用于复盘。
+
+| 地图 | 种子 | 损坏格 | 加速格 | 第二步陷阱 |
+| --- | ---: | ---: | ---: | ---: |
+| 齿状风场 `wind-teeth` | 604137313 | 62 | 90 | 29 |
+| 交错窄门 `broken-gates` | 1490843597 | 70 | 85 | 6 |
+| 嵌套围室 `nested-chambers` | 2429264768 | 74 | 162 | 45 |
+
+逐图构造规则用例，验证风场第二步撞障碍、第二步扫旧线和没有旧线时的结果。实战审计另录制双座位 Bot 对局，抽样穷举当回合双方合法指令，对照即时战术评分。圈地掩码与参考引擎洪泛对照。长圈候选在对手退场且不重启的静态条件下执行，核对实际闭合时间和夺地格。切线搜索生成的路径用同一局面的录制回应验证，兑现在这一条回应上成立。重排不修改现役源码。
+
+本次另修正了旧闭环配对摘要的 `cuts_delta` 归属。裁判的 `cut.s` 是扫线方座位，旧摘要读取了另一方。修正从已存逐局数据重新汇总，战绩和净分未变化。
+
+```sh
+python work/s60/verify_extreme.py --seed 2026112842 --rules-only --out /tmp/extreme-rules.jsonl
+python work/s60/verify_extreme.py --seed 2026112842 --out /tmp/extreme-audit.jsonl
+python work/s60/league.py --rebaseline --suite-seed 2026112842 --jobs 2
+```
+
+### 结果
+
+18 局审计对局共抽样 1,185 个即时战术评分和 1,185 个圈地掩码，均与参考引擎一致。2,293 条静态闭合候选也全部按预测闭合并夺得所估算的格子，其中 944 条预计至少夺 80 格。
+
+给 522 条大圈候选代入对手录制的实际回应后，479 条完成闭合且未坠落，其中 462 条夺地掩码仍完全一致。另有 13 条出现坠落。13 条静态切线建议在录制回应下实际切中 5 条，表明可达旧线只适合作为初筛信号。录制回应未根据新路线实时重算，以上为固定回应诊断。
+
+六强完成 90 局重排。组合版以 18 胜 12 负排名第一。死胡同规避版和长圈版各 17 胜，累计净分分别为 +5484 和 −133，排名第二和第三。原榜首逐方向版 16 胜，排名第四。未记录到本地决策超过 200 ms。
+
+见 [规则用例](extreme-rules.jsonl)、[18 局审计及指令串](extreme-audit.jsonl)、[90 局联赛](../bot_league/random-2026112842.jsonl) 和 [更新榜单](../bot_league/standings.json)。

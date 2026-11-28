@@ -13,20 +13,25 @@ from pathlib import Path
 
 from head_to_head import HERE, ROOT, at_seat, compile_driver, run_match
 
+from extreme_maps import EXTREME_PROFILES
+
 POOL = ROOT / "output" / "bot_league"
-SUITE = "41x41-v1"
+SUITE = "41x41-extreme-v1"
 
 
 def random_cases(seed):
     rng = random.Random(seed)
-    return tuple((map_seed, "native", 600, 41)
-                 for map_seed in rng.sample(range(2**32), 3))
+    return tuple((map_seed, profile, 600, 41)
+                 for map_seed, profile in zip(rng.sample(range(2**32), 3), EXTREME_PROFILES))
 
 
 def evaluation_cases(metadata):
     suite = metadata.get("suite")
     if suite == SUITE:
         return random_cases(metadata["seed"])
+    if suite == "41x41-v1":
+        rng = random.Random(metadata["seed"])
+        return tuple((map_seed, "native", 600, 41) for map_seed in rng.sample(range(2**32), 3))
     if suite is not None:
         raise ValueError(f"Unknown league suite: {suite}")
     # Match archived evaluations written before suite versioning.

@@ -1,83 +1,76 @@
 {
   "active": [
-    "Python-Directional-Reply",
     "Python-Directional-Combined",
-    "Python-Diverse-Routes",
     "Python-Directional-Reply-Escape",
+    "Python-Diverse-Routes",
+    "Python-Directional-Reply",
     "Python-NoBait-CloseRace",
     "Python-Bends-Retain"
   ],
   "candidates": {
     "Python-Directional-Reply": {
-      "wins": 25,
-      "losses": 11,
+      "wins": 16,
+      "losses": 14,
       "draws": 0,
-      "margin": 20276,
+      "margin": 3358,
       "over_200ms": 0
     },
     "Python-Directional-Combined": {
-      "wins": 22,
-      "losses": 14,
+      "wins": 18,
+      "losses": 12,
       "draws": 0,
-      "margin": 13666,
+      "margin": 6800,
       "over_200ms": 0
     },
     "Python-Diverse-Routes": {
-      "wins": 21,
-      "losses": 15,
+      "wins": 17,
+      "losses": 13,
       "draws": 0,
-      "margin": 15563,
-      "over_200ms": 0
-    },
-    "Python-NoBait-CloseRace": {
-      "wins": 20,
-      "losses": 16,
-      "draws": 0,
-      "margin": -7203,
-      "over_200ms": 0
-    },
-    "Python-Bends-Retain": {
-      "wins": 10,
-      "losses": 26,
-      "draws": 0,
-      "margin": -29729,
-      "over_200ms": 0
-    },
-    "Python-Match214-Zone": {
-      "wins": 7,
-      "losses": 29,
-      "draws": 0,
-      "margin": -24401,
+      "margin": -133,
       "over_200ms": 0
     },
     "Python-Directional-Reply-Escape": {
-      "wins": 21,
-      "losses": 15,
+      "wins": 17,
+      "losses": 13,
       "draws": 0,
-      "margin": 11828,
+      "margin": 5484,
+      "over_200ms": 0
+    },
+    "Python-NoBait-CloseRace": {
+      "wins": 11,
+      "losses": 19,
+      "draws": 0,
+      "margin": -6331,
+      "over_200ms": 0
+    },
+    "Python-Bends-Retain": {
+      "wins": 11,
+      "losses": 19,
+      "draws": 0,
+      "margin": -9178,
       "over_200ms": 0
     }
   },
   "cases": [
     [
-      4157211605,
-      "native",
+      604137313,
+      "wind-teeth",
       600,
       41
     ],
     [
-      607974713,
-      "native",
+      1490843597,
+      "broken-gates",
       600,
       41
     ],
     [
-      3250522860,
-      "native",
+      2429264768,
+      "nested-chambers",
       600,
       41
     ]
   ],
-  "suite_seed": 2026112841,
-  "match_log": "Python-Directional-Reply-Escape.jsonl"
+  "suite_seed": 2026112842,
+  "match_log": "random-2026112842.jsonl"
 }

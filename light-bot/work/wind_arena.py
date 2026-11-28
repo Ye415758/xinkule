@@ -9,10 +9,11 @@ from time import perf_counter
 from types import SimpleNamespace
 
 from arena import DIRECTIONS, Game, GameMap, Point, ROOT, WORK, load_strategy, turn_state
+from extreme_maps import EXTREME_PROFILES, extreme_map
 from pursuit_arena import assignments, bot_stats, close_layout, configured_env, participants
 
 
-PROFILES = ("native", "sparse", "horizontal", "vertical", "lopsided", "lopsided-mirror")
+PROFILES = ("native", "sparse", "horizontal", "vertical", "lopsided", "lopsided-mirror", *EXTREME_PROFILES)
 REFERENCE_SOURCES = {
     "boxer": str(WORK / "boxer.py"),
     "pressure-rival": str(WORK / "pursuit_strategy_controlled.py"),
@@ -29,6 +30,10 @@ GAME_FIELDS = ("cuts", "closures", "falls", "close_gain")
 
 @lru_cache(maxsize=32)
 def practice_map(seed, profile, size=None):
+    if profile in EXTREME_PROFILES:
+        if size not in (None, 41):
+            raise ValueError("stress profiles require a 41x41 board")
+        return extreme_map(seed, profile)
     if size is not None:
         board = GameMap(seed, size)
     else:

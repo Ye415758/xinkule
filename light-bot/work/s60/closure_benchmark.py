@@ -61,7 +61,7 @@ def summarize(rows):
                                - control["score"][seat] + control["score"][1 - seat])
         total["downs_delta"] += row["events"]["down"][seat] - control["events"]["down"][seat]
         total["old_land_delta"] += row["old_land_lost"] - control["old_land_lost"]
-        total["cuts_delta"] += row["events"]["cut"][1 - seat] - control["events"]["cut"][1 - seat]
+        total["cuts_delta"] += row["events"]["cut"][seat] - control["events"]["cut"][seat]
         total["above_200ms"] += row["act_timing"][seat]["above_200ms"]
         total["max_us"] = max(total["max_us"], row["act_timing"][seat]["max_us"])
         total.update(row["experiment"][seat])

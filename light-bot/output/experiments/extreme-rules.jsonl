@@ -1,0 +1,3 @@
+{"seed": 604137313, "profile": "wind-teeth", "map": {"obstacles": 62, "wind": 90, "wind_second_step_crashes": 29}, "rules": {"blocked_second_step": true, "cut_on_second_step": true, "no_old_mark_no_cut": true}}
+{"seed": 1490843597, "profile": "broken-gates", "map": {"obstacles": 70, "wind": 85, "wind_second_step_crashes": 6}, "rules": {"blocked_second_step": true, "cut_on_second_step": true, "no_old_mark_no_cut": true}}
+{"seed": 2429264768, "profile": "nested-chambers", "map": {"obstacles": 74, "wind": 162, "wind_second_step_crashes": 45}, "rules": {"blocked_second_step": true, "cut_on_second_step": true, "no_old_mark_no_cut": true}}
