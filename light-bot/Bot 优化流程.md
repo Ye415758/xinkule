@@ -45,7 +45,7 @@ python work/s60/review_matches.py verify-trace /tmp/bot-loss-replay.json --focus
 Python 固定地图对照入口如下。C++ 使用 [混合评测入口](work/s60/head_to_head.py) 或正式联赛；各入口的 `--help` 列出参数。
 
 ```sh
-python work/s60/fixed_benchmark.py --candidate output/strategy_macro.py --incumbent output/bot_league/versions/Python-Bait-Bends/Python-Bait-Bends.py --maps 32 39 --opponents boxer pressure-rival forcing-rival --out /tmp/bot-paired.jsonl
+python work/s60/fixed_benchmark.py --candidate output/strategy_macro.py --incumbent output/bot_league/versions/Python-Bait-Bends/Python-Bait-Bends.py --maps 41x41-104729 41x41-130363 --opponents boxer pressure-rival forcing-rival --out /tmp/bot-paired.jsonl
 ```
 
 记录代码提交、候选和基线来源或哈希、回合上限、地图与座位、陪练、是否固定搜索量、触发和验证命令。把逐局原始数据与结论一起归档，例子见 [实验总表](output/experiments/README.md)。
@@ -58,7 +58,7 @@ Python 传入可独立加载的策略文件，C++ 传入策略头文件，并把
 python work/s60/league.py --evaluate-only --suite-seed 2077312301 --jobs 2 Python-Example output/strategy_macro.py
 ```
 
-这会冻结候选，并与六个现役组成七版本单循环。三套用例分别从 21–27、28–34、35–41 抽尺寸，回合数依次为 600、800、600。同一用例双方各坐一次两个座位。每个版本 36 局，总计 126 局。公开规则见 [六强评测规则](output/bot_league/评测规则.md)。
+这会冻结候选，并与六个现役组成七版本单循环。从套件种子抽取三个不同地图种子，生成 41×41 原生风场地图，每局 600 回合。同一用例双方各坐一次两个座位。每个版本 36 局，总计 126 局。公开规则见 [六强评测规则](output/bot_league/评测规则.md)。
 
 完成后会留下 `Python-Example.jsonl` 及 `Python-Example.meta.json`，后者记录现役阵容、版本快照哈希、种子和日志哈希。评测失败或中断时保留原榜单和已写入的诊断数据，排查原因后用新版本名重跑。多个候选可以共用现役自循环做初步比较。第一位入榜后，重新对更新后的六强结算下一位候选。
 

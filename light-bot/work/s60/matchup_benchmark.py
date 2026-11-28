@@ -116,9 +116,9 @@ def main():
         parser.error("provide each opponent once")
 
     cases = {
-        "screen": [fixed_case(21), fixed_case(32)],
-        "holdout": [(2183145949, "vertical", 29), (3382639701, "native", 41)],
-        "fresh": [(1674031861, "horizontal", 35), (2026113037, "vertical", 41)],
+        "screen": [fixed_case("41x41-104729"), fixed_case("41x41-130363")],
+        "holdout": [(2183145949, "vertical", 41), (3382639701, "native", 41)],
+        "fresh": [(1674031861, "horizontal", 41), (2026113037, "vertical", 41)],
     }[args.cases]
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory() as temp, args.out.open("x", encoding="utf-8") as log:

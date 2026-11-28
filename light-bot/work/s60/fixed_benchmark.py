@@ -16,24 +16,33 @@ MAP_DIR = ROOT / "output" / "test_maps"
 INCUMBENT = ROOT / "output/bot_league/versions/Python-leading/strategy_leading.py"
 
 
-def fixed_case(size):
-    files = list(MAP_DIR.glob(f"{size}x{size}-*.json"))
-    if len(files) != 1:
-        raise ValueError(f"expected one archived map for size {size}, found {len(files)}")
-    data = json.loads(files[0].read_text(encoding="utf-8"))
-    seed, profile = data["seed"], data["profile"]
+def fixed_maps():
+    return tuple(path.stem for path in sorted(MAP_DIR.glob("41x41-*.json")))
+
+
+def map_snapshot(seed, profile):
+    size = 41
     board = practice_map(seed, profile, size)
-    snapshot = {
-        "size": board.size, "seed": seed, "profile": profile, "tiles": list(board.terrain),
+    return {
+        "size": size, "seed": seed, "profile": profile, "tiles": list(board.terrain),
         "workshops": list(map(list, board.calib)),
         "boost_zones": [
             {"marker": list(zone.marker), "cells": list(map(list, zone.cells))}
             for zone in board.boost_zones
         ],
     }
+
+
+def fixed_case(name):
+    if name not in fixed_maps():
+        raise ValueError(f"unknown 41x41 map: {name}")
+    path = MAP_DIR / f"{name}.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    seed, profile = data["seed"], data["profile"]
+    snapshot = map_snapshot(seed, profile)
     if snapshot != data:
-        raise ValueError(f"generated map differs from the fixture {files[0]}")
-    return seed, profile, size
+        raise ValueError(f"generated map differs from the fixture {path}")
+    return seed, profile, 41
 
 
 def source_record(path):
@@ -46,7 +55,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate", type=Path, required=True)
     parser.add_argument("--incumbent", type=Path, default=INCUMBENT)
-    parser.add_argument("--maps", type=int, nargs="+", required=True, metavar="SIZE")
+    parser.add_argument("--maps", nargs="+", default=fixed_maps(), choices=fixed_maps(),
+                        help="41x41 fixture IDs; defaults to all fixtures")
     parser.add_argument("--opponents", choices=sorted(REFERENCE_SOURCES), nargs="+", default=["boxer"])
     parser.add_argument("--turns", type=int, default=600)
     parser.add_argument("--jobs", type=int, default=1)

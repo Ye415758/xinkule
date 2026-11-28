@@ -14,9 +14,9 @@ def main():
     candidate = load_strategy(ROOT / "output/strategy_wave.py")
     elapsed = [0.0, 0.0]
     comparisons = 0
-    for size, profile in ((21, "native"), (32, "horizontal"), (48, "vertical"),
-                          (63, "native"), (64, "native"), (65, "native"), (100, "native")):
-        board = practice_map(27000 + size, profile, size)
+    for seed, profile in ((104729, "native"), (130363, "horizontal"), (155921, "vertical"),
+                          (196613, "native"), (262147, "native"), (327673, "native"), (27041, "native")):
+        board = practice_map(seed, profile, 41)
         for seat in (0, 1):
             init = SimpleNamespace(map=board, seat=seat, max_turns=600)
             old, new = baseline(init), candidate(init)
@@ -34,7 +34,7 @@ def main():
                     actual = new._enemy_arrivals(game, horizon)
                     elapsed[1] += perf_counter() - start
                     if expected != actual:
-                        raise AssertionError((size, seat, sample, horizon))
+                        raise AssertionError((seed, seat, sample, horizon))
                     comparisons += 1
     print(f"{comparisons} reach masks matched, scalar {elapsed[0]:.3f}s, bitboard {elapsed[1]:.3f}s")
 

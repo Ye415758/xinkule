@@ -26,8 +26,8 @@ BASE = POOL / "versions/Python-Bait-Bends/Python-Bait-Bends.py"
 FRONTIER = POOL / "versions/Python-Frontier/strategy_frontier.py"
 CASES = {
     "history": ((352953824, "vertical", 600, 25), (198061603, "native", 600, 35)),
-    "fresh": ((608531917, "vertical", 600, 29), (3902100453, "native", 600, 39)),
-    "holdout": ((679922514, "horizontal", 600, 34), (891079276, "native", 600, 41)),
+    "fresh": ((608531917, "vertical", 600, 41), (3902100453, "native", 600, 41)),
+    "holdout": ((679922514, "horizontal", 600, 41), (891079276, "native", 600, 41)),
 }
 
 

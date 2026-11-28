@@ -54,7 +54,7 @@ def main():
                     for name, path in sources.items() for seat in (0, 1)]
             run = replay
         else:
-            cases = [(914813325, "native", 600, 26), (4023706249, "horizontal", 800, 39)]
+            cases = [(914813325, "native", 600, 41), (4023706249, "horizontal", 600, 41)]
             rivals = {"Python-Frontier": FRONTIER, "forcing-rival": REFERENCE_SOURCES["forcing-rival"]}
             jobs = []
             for seed, profile, turns, size in cases:

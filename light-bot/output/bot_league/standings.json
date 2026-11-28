@@ -1,83 +1,76 @@
 {
   "active": [
+    "Python-Bends-Retain",
     "Python-NoBait-Retain",
-    "Python-Bait-Bends",
+    "Python-Match214-Zone",
     "Python-NoBait-CloseRace",
     "Python-Bends-NoBait",
-    "Python-Frontier",
-    "Python-Bends-Retain"
+    "Python-Bait-Bends"
   ],
   "candidates": {
     "Python-NoBait-Retain": {
-      "wins": 22,
-      "losses": 14,
-      "draws": 0,
-      "margin": 1379,
-      "over_200ms": 0
-    },
-    "Python-Bait-Bends": {
-      "wins": 20,
-      "losses": 16,
-      "draws": 0,
-      "margin": 2291,
-      "over_200ms": 0
-    },
-    "Python-Bends-NoBait": {
-      "wins": 19,
-      "losses": 17,
-      "draws": 0,
-      "margin": 2103,
-      "over_200ms": 0
-    },
-    "Python-Frontier": {
       "wins": 18,
-      "losses": 18,
+      "losses": 12,
       "draws": 0,
-      "margin": -1262,
-      "over_200ms": 0
-    },
-    "Python-Bends-Retain": {
-      "wins": 15,
-      "losses": 21,
-      "draws": 0,
-      "margin": -2950,
-      "over_200ms": 0
-    },
-    "Python-Bait-Frontier": {
-      "wins": 12,
-      "losses": 24,
-      "draws": 0,
-      "margin": -4608,
+      "margin": 1255,
       "over_200ms": 0
     },
     "Python-NoBait-CloseRace": {
-      "wins": 20,
+      "wins": 14,
       "losses": 16,
       "draws": 0,
-      "margin": 3047,
+      "margin": -2612,
+      "over_200ms": 0
+    },
+    "Python-Bends-NoBait": {
+      "wins": 12,
+      "losses": 18,
+      "draws": 0,
+      "margin": -687,
+      "over_200ms": 0
+    },
+    "Python-Bait-Bends": {
+      "wins": 12,
+      "losses": 18,
+      "draws": 0,
+      "margin": -687,
+      "over_200ms": 0
+    },
+    "Python-Match214-Zone": {
+      "wins": 14,
+      "losses": 16,
+      "draws": 0,
+      "margin": 620,
+      "over_200ms": 0
+    },
+    "Python-Bends-Retain": {
+      "wins": 20,
+      "losses": 10,
+      "draws": 0,
+      "margin": 2111,
       "over_200ms": 0
     }
   },
   "cases": [
     [
-      2636466415,
-      "vertical",
+      4157211605,
+      "native",
       600,
-      21
+      41
     ],
     [
-      3933901915,
-      "horizontal",
-      800,
-      28
+      607974713,
+      "native",
+      600,
+      41
     ],
     [
-      3819030169,
-      "vertical",
+      3250522860,
+      "native",
       600,
-      40
+      41
     ]
   ],
-  "suite_seed": 20261127367,
-  "match_log": "Python-NoBait-CloseRace.jsonl"
+  "suite_seed": 2026112841,
+  "match_log": "random-2026112841.jsonl"
 }

@@ -14,8 +14,23 @@ from pathlib import Path
 from head_to_head import HERE, ROOT, at_seat, compile_driver, run_match
 
 POOL = ROOT / "output" / "bot_league"
+SUITE = "41x41-v1"
+
+
 def random_cases(seed):
     rng = random.Random(seed)
+    return tuple((map_seed, "native", 600, 41)
+                 for map_seed in rng.sample(range(2**32), 3))
+
+
+def evaluation_cases(metadata):
+    suite = metadata.get("suite")
+    if suite == SUITE:
+        return random_cases(metadata["seed"])
+    if suite is not None:
+        raise ValueError(f"Unknown league suite: {suite}")
+    # Match archived evaluations written before suite versioning.
+    rng = random.Random(metadata["seed"])
     return tuple(
         (rng.randrange(2**32), rng.choice(("native", "horizontal", "vertical")),
          turns, rng.randint(low, high))
@@ -56,7 +71,7 @@ def snapshot_hashes(labels):
 def evaluate(labels, incumbent, log, jobs, seed, *, evaluate_only=False):
     cases = random_cases(seed)
     specs = {label: frozen_spec(label, HERE / f"league-{label}") for label in labels}
-    snapshots = snapshot_hashes(labels) if evaluate_only else None
+    snapshots = snapshot_hashes(labels)
     tasks = [
         ("league", at_seat(specs[a], specs[b], seat), seat, map_seed, profile, turns, turns, 1.5, size)
         for a, b in itertools.combinations(labels, 2)
@@ -69,17 +84,17 @@ def evaluate(labels, incumbent, log, jobs, seed, *, evaluate_only=False):
                 raise RuntimeError("Incomplete match")
             sink.write(json.dumps(row) + "\n")
             sink.flush()
+    result = standings_for(labels, incumbent, log, cases, seed)
+    if snapshots != snapshot_hashes(labels):
+        raise RuntimeError("A frozen source changed during evaluation")
+    metadata = {"labels": labels, "incumbent": incumbent, "seed": seed, "suite": SUITE,
+                "snapshots": snapshots, "log_sha256": hashlib.sha256(log.read_bytes()).hexdigest()}
+    with log.with_suffix(".meta.json").open("x", encoding="utf-8") as sink:
+        json.dump(metadata, sink, indent=2)
     if evaluate_only:
-        result = standings_for(labels, incumbent, log, cases, seed)
-        if snapshots != snapshot_hashes(labels):
-            raise RuntimeError("A frozen source changed during evaluation")
-        metadata = {"labels": labels, "incumbent": incumbent, "seed": seed, "snapshots": snapshots,
-                    "log_sha256": hashlib.sha256(log.read_bytes()).hexdigest()}
-        with log.with_suffix(".meta.json").open("x", encoding="utf-8") as sink:
-            json.dump(metadata, sink, indent=2)
         print(json.dumps(result, indent=2))
     else:
-        publish(labels, incumbent, log, cases, seed)
+        write_standings(result)
 
 
 def standings_for(labels, incumbent, log, cases, seed):
@@ -118,10 +133,6 @@ def write_standings(result):
     print(json.dumps(result, indent=2))
 
 
-def publish(labels, incumbent, log, cases, seed):
-    write_standings(standings_for(labels, incumbent, log, cases, seed))
-
-
 def publish_evaluation(label):
     if not re.fullmatch(r"[A-Za-z0-9_-]+", label):
         raise ValueError(f"Invalid version name: {label}")
@@ -134,8 +145,10 @@ def publish_evaluation(label):
         raise ValueError("A frozen source differs from the evaluation")
     if metadata["log_sha256"] != hashlib.sha256(log.read_bytes()).hexdigest():
         raise ValueError("Match log differs from the completed evaluation")
+    if metadata.get("suite") != SUITE:
+        raise ValueError("Archive predates the 41x41 league; run a new evaluation")
     seed = metadata["seed"]
-    result = standings_for([*active, label], active, log, random_cases(seed), seed)
+    result = standings_for([*active, label], active, log, evaluation_cases(metadata), seed)
     if label in result["active"]:
         write_standings(result)
     else:

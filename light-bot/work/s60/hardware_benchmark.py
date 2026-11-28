@@ -22,8 +22,8 @@ from wind_arena import practice_map
 
 BASE = POOL / "versions/Python-Bends-NoBait/Python-Bends-NoBait.py"
 WAVE = POOL / "versions/Python-Wave/strategy_wave.py"
-CASES = ((5917207, "vertical", 600, 21), (3110158201, "horizontal", 600, 33),
-         (1473916705, "native", 800, 41))
+CASES = ((5917207, "vertical", 600, 41), (3110158201, "horizontal", 600, 41),
+         (1473916705, "native", 600, 41))
 
 
 def timing(samples):
@@ -42,8 +42,8 @@ def rss(pid):
 
 def compare_kernel(base, hybrid, *, wave_compare=False):
     rng = Random(971037)
-    for size in (21, 33, 41, 65, 100):
-        board = practice_map(19045511, "vertical", size)
+    for seed, profile, _, size in CASES:
+        board = practice_map(seed, profile, size)
         game = Game(board)
         init = SimpleNamespace(map=board, seat=0, max_turns=600)
         pure = arena.load_strategy(base)(init)
@@ -82,7 +82,7 @@ def compare_kernel(base, hybrid, *, wave_compare=False):
                 results[mode] = result
             if any(result != results[0] for result in results.values()):
                 raise AssertionError(f"arrival mismatch at {size}x{size}, sample {i}")
-        yield {"type": "kernel", "size": size, "samples": len(times[0]),
+        yield {"type": "kernel", "seed": seed, "profile": profile, "size": size, "samples": len(times[0]),
                "python": timing(times[0]), "hybrid": timing(times[1]),
                "native_move_table_bytes": len(native.native_moves) * sizeof(c_int),
                **({"python_wave": timing(times[2])} if wave else {})}
@@ -104,7 +104,7 @@ def check_actions(base, hybrid, root):
             if a != b:
                 raise AssertionError(f"fixed search diverged on {size}x{size}, turn {game.turn + 1}")
             game.step([a, rival.act(game, scores)[0]])
-        yield {"type": "actions", "size": size, "matched": game.turn}
+        yield {"type": "actions", "seed": seed, "profile": profile, "size": size, "matched": game.turn}
 
 
 def measured_match(job):

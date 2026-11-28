@@ -71,8 +71,10 @@ def export_candidates(root):
 
 def verify_wave(candidate, root):
     rng = Random(2026112804)
-    for size in (21, 33, 41, 65, 100):
-        board = practice_map(1991154, "vertical", size)
+    size = 41
+    for seed, profile in ((1991154, "vertical"), (104729, "native"), (130363, "horizontal"),
+                          (155921, "native"), (196613, "native")):
+        board = practice_map(seed, profile, size)
         game = Game(board)
         init = SimpleNamespace(map=board, seat=0, max_turns=600)
         control, wave = (load_strategy(path)(init) for path in (BASE, candidate))
@@ -90,8 +92,8 @@ def verify_wave(candidate, root):
             expected_return = min(4, min(d for p, d in enumerate(distances) if home & control.bits[p]))
             return_time = next((t for t, mask in enumerate(actual[:4]) if mask & home), min(4, horizon + 2))
             if masks != actual or expected_return != return_time:
-                raise AssertionError((size, sample, horizon))
-        yield {"type": "kernel", "size": size, "matched": 90}
+                raise AssertionError((seed, sample, horizon))
+        yield {"type": "kernel", "seed": seed, "profile": profile, "size": size, "matched": 90}
     yield from check_actions(BASE, candidate, root)
 
 

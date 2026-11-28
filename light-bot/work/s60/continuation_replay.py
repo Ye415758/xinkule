@@ -129,8 +129,8 @@ class Strategy(Strategy):
         )
         return max(value, adjusted), selected
 """)
-            maps = [fixed_case(21), fixed_case(32),
-                    (2183145949, "vertical", 29), (3382639701, "native", 41)]
+            maps = [fixed_case("41x41-104729"), fixed_case("41x41-130363"),
+                    fixed_case("41x41-262147"), fixed_case("41x41-327673")]
             jobs = [(*case, seat, rival, path) for case in maps
                     for rival in ("boxer", "pressure-rival", "forcing-rival") for seat in (0, 1)]
             run = probe_fork

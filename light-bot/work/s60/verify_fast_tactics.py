@@ -49,8 +49,8 @@ def main():
 
     for board, game, _ in fixture_boards():
         compare(board, game)
-    for size, profile in ((21, "native"), (32, "horizontal"), (65, "native"), (100, "native")):
-        board = practice_map(27000 + size, profile, size)
+    for seed, profile in ((104729, "native"), (130363, "horizontal"), (155921, "vertical"), (196613, "native")):
+        board = practice_map(seed, profile, 41)
         game = Game(board)
         for _ in range(16):
             compare(board, game)

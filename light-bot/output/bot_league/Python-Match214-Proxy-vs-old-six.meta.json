@@ -1,0 +1,51 @@
+{
+  "labels": [
+    "Python-NoBait-Retain",
+    "Python-Bait-Bends",
+    "Python-NoBait-CloseRace",
+    "Python-Bends-NoBait",
+    "Python-Frontier",
+    "Python-Bends-Retain",
+    "Python-Match214-Proxy"
+  ],
+  "incumbent": [
+    "Python-NoBait-Retain",
+    "Python-Bait-Bends",
+    "Python-NoBait-CloseRace",
+    "Python-Bends-NoBait",
+    "Python-Frontier",
+    "Python-Bends-Retain"
+  ],
+  "seed": 20261127367,
+  "snapshots": {
+    "Python-NoBait-Retain": {
+      "Python-NoBait-Retain.py": "414a278b638f66bffc87996c1999eb1e542b190126e11db7c1ecbae50daee397",
+      "spec.json": "63b2375fb299d496c12f7b8ad4cca6e75266025a73245ccbc49aed7443c8a49a"
+    },
+    "Python-Bait-Bends": {
+      "Python-Bait-Bends.py": "ec4c74b591ff87bb618b69052863df42a8f23fa3a1323624b6d8687d990711a3",
+      "spec.json": "75a7e97c2b2319b392a2751d11d4a9f55b8a793f04c48254dde9c3a783562472"
+    },
+    "Python-NoBait-CloseRace": {
+      "Python-NoBait-CloseRace.py": "b03067f3c07334f8907141374898049a7d077b4f646d0fbd18c1c141f055ebe3",
+      "spec.json": "1565cdecdbe6cc601e08b65f9c888a4f91ca99047f45cb5d830e23580e7bcb50"
+    },
+    "Python-Bends-NoBait": {
+      "Python-Bends-NoBait.py": "f4c17c4fa41460d54343cd47d75d9f1546fde67069e64ebcfb1ea41943c8563c",
+      "spec.json": "239c8dfb5981d1f7d6aa5887df4337fbd0faae1b2d51d1694fdea21afbce797c"
+    },
+    "Python-Frontier": {
+      "spec.json": "57a95864ae4e8f57c67d4469ca64ef12651a27021eb0264933a301672325409b",
+      "strategy_frontier.py": "2046302bf5a5885c23cba33022b65fb1a71459db53f28946d9d53324e143b604"
+    },
+    "Python-Bends-Retain": {
+      "Python-Bends-Retain.py": "f120abe675a96707cefc6d6fae195bb23de515b8b39ab00e8019f501208dfe52",
+      "spec.json": "eaa4539c7a066f705a1c3f695cdb367bdedb67ca2753c75a90118f261870e704"
+    },
+    "Python-Match214-Proxy": {
+      "Python-Match214-Proxy.py": "3f40777ba9b8fbf460f43281a4bd6bf7e292917e7ba886df9cf853fcbbe991d0",
+      "spec.json": "aa440faff13e7abd0b8c0f0c906d1641b0e2cb7eafdcce0c51850a7ab608501b"
+    }
+  },
+  "log_sha256": "1eec9c20ab111741e5307d0a230548a36ca73715034d610ccfcd3852bef96a0f"
+}

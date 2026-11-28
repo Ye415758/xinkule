@@ -9,19 +9,21 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from head_to_head import at_seat, run_match
-from league import POOL, freeze, frozen_spec, league_lock, random_cases, snapshot_hashes, standings_for
+from league import (POOL, SUITE, evaluation_cases, freeze, frozen_spec, league_lock,
+                    random_cases, snapshot_hashes, standings_for)
 from next_benchmark import VARIANTS, export_candidates
 
 
-def collect(label, active, seed):
+def collect(label, active, seed, cases):
     log = POOL / f"{label}.jsonl"
     metadata = json.loads(log.with_suffix(".meta.json").read_text())
     hashes = snapshot_hashes(set(metadata["labels"]) & set(active))
-    if metadata["seed"] != seed or any(metadata["snapshots"][name] != value for name, value in hashes.items()):
+    if (metadata["seed"] != seed or evaluation_cases(metadata) != cases
+            or any(metadata["snapshots"][name] != value for name, value in hashes.items())):
         raise ValueError(f"Archived sources or suite differ for {label}")
     if metadata["log_sha256"] != hashlib.sha256(log.read_bytes()).hexdigest():
         raise ValueError(f"Archived log differs for {label}")
-    standings_for(metadata["labels"], metadata["incumbent"], log, random_cases(seed), seed)
+    standings_for(metadata["labels"], metadata["incumbent"], log, cases, seed)
     return [json.loads(line) for line in log.read_text().splitlines()]
 
 
@@ -29,16 +31,16 @@ def key(row):
     return (*row["participants"], row["seed"], row["profile"], row["turns"], row["size"])
 
 
-def evaluate(args, root):
+def evaluate(args, root, *, build_candidates=export_candidates):
     standings = json.loads((POOL / "standings.json").read_text())
     active = standings["active"]
     seed = standings["suite_seed"]
-    paths = export_candidates(root)
+    paths = build_candidates(root)
     all_labels = set(active) | set(args.candidates)
     cases = random_cases(seed)
     archived = {}
     for archive in (Path(standings["match_log"]).stem, *args.reuse):
-        for row in collect(archive, all_labels, seed):
+        for row in collect(archive, all_labels, seed, cases):
             archived.setdefault(key(row), row)
 
     for name in args.candidates:
@@ -84,7 +86,8 @@ def evaluate(args, root):
         if snapshots != snapshot_hashes(label_list):
             raise RuntimeError("A frozen source changed during evaluation")
         pending.replace(log)
-        metadata = {"labels": label_list, "incumbent": active, "seed": seed, "snapshots": snapshots,
+        metadata = {"labels": label_list, "incumbent": active, "seed": seed, "suite": SUITE,
+                    "snapshots": snapshots,
                     "log_sha256": hashlib.sha256(log.read_bytes()).hexdigest()}
         metadata_path.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(results[name]), flush=True)
