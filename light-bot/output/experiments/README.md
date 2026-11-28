@@ -347,3 +347,69 @@ Zone 对原版 `Python-Bends-NoBait` 3 比 3，对 `Python-Frontier` 5 比 1。�
 ## 现行测试地图池
 
 新比赛与算法对照统一使用 41×41。固定对照默认读 [六张独立地图](../test_maps/)，可按地图 ID 选择子集。正式联赛仍按套件种子抽三张 41×41 原生风场图，双座位，每局 600 回合。以上历史实验记录原来的地图和回合数。原局复跑依照对应历史日志或复盘脚本。
+
+## 大圈、中央争夺和逐方向比较
+
+本轮冻结 `Python-Bends-Retain` 为对照，单独测试三种改动。延续同一执行逻辑的追击等即时战术，记录候选最后是否实际改变首步。两张固定地图用于开发组，另外四张用于留出组。各图均为 41×41 原生风场、每局 600 回合。两组共 192 局。每种候选和同一冻结基线都对四种陪练在每张图上交换座位。
+
+| 策略 | 实现 |
+| --- | --- |
+| Python-Diverse-Routes | 按首方向分别给至少 15 回合的长圈留候选名额。优先比较风险折价后的大闭合。对通过原有安全筛选的长圈加有限估值奖励 |
+| Python-Precise-Risk | 复用风场子步时序检查。在保守可达掩码命中时，复核少量高收益圈在实际描线写入至闭合期间是否遭遇可能扫线。保留原有时序筛选与回防门槛 |
+| Python-Directional-Reply | 每四回合评估短名单。在同一最多 22 回合的窗口，对高收益闭圈、最早闭圈和能找到的切旧线回应执行参考引擎分叉。可比较安全的领地内换位。预算耗尽时沿用原路线 |
+
+大圈陪练复用冻结的 Match-214 代理。新增的中央陪练根据我方是否远离中线调整中央、反涂估值。内场锚点陪练奖励朝中线的闭合和连接已有领地的描线。两者沿用同一长圈搜索器。主动切线陪练沿用 `forcing-rival`。
+
+日志记录第 100、150、200、450、600 回合净分、坠落、超过 50 回合的旧地被夺、对手单回合闭合造成的最大净分下跌及实际选中路线计数。闭合和丢地统计用本次对局录到的指令重算，并校验终局比分。长圈候选计数可以包含同回合的多条路线。配对胜局和净分变化均以同图同对手同座位为比较单位。
+
+```sh
+python work/s60/directional_benchmark.py --export-dir /tmp/directional-bots
+python work/s60/directional_benchmark.py --suite development --out /tmp/directional-development.jsonl
+python work/s60/directional_benchmark.py --suite holdout --out /tmp/directional-holdout.jsonl
+python work/s60/directional_forks.py --out /tmp/directional-forks.jsonl
+```
+
+### 开发与留出结果
+
+| 策略 | 开发胜场 / 16 | 留出胜场 / 32 | 留出 t200 累计净分变化 | 留出终局累计净分变化 | 留出首步改变 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Python-Bends-Retain | 8 | 16 | 0 | 0 | 0 |
+| Python-Diverse-Routes | 14 | 31 | +5575 | +31365 | 523 |
+| Python-Precise-Risk | 10 | 18 | +822 | +1814 | 2 |
+| Python-Directional-Reply | 14 | 27 | +4331 | +23953 | 81 |
+
+长圈版在留出组将己方闭圈从 889 次降至 613 次，闭圈事件的平均新占面值从 70.6 增至 131.4。这个收益口径允许同一格重复易手，终局净分另算。该版对大圈、中央压制、内场锚点和主动切线陪练分别 7/8、8/8、8/8、8/8。精确风险版在留出组选线阶段重选 24 次，其中抢断、即时闭合与同首步计划会影响最终执行，记录的实际首步变化有 2 次。两项胜率差不能独立证明细步复核的收益。
+
+组合进入另一批独立对照的条件是两个组都比基线多赢，留出累计净分为正，留出实际改变首步至少 10 次，且至少对两种陪练的累计净分改善。符合条件的长圈版和逐方向版各自及组合在两张独立 41×41 地图对不同陪练双座位复测。见 [开发组](directional-development.jsonl) 和 [留出组](directional-holdout.jsonl)。
+
+### 同前缀分叉
+
+两边共享同一段指令和对应的策略缓存。分叉后双方分别重新决策，并固定搜索量。下表为分叉窗口末的我方净分，属于短窗口诊断。
+
+| 复盘位置 | 窗口 | 原版 | 长圈候选 | 精确风险 | 逐方向 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 大圈陪练画像第 25 行 | 89–160 | +56 | +77 | +56 | +43 |
+| 六强重测第 28 行，原败方 | 505–540 | −90 | −74 | −90 | −74 |
+| 六强重测第 27 行，原胜方 | 505–540 | +90 | −428 | +90 | +188 |
+
+长圈版在原胜方分叉上出现明显反例。大圈陪练的历史记录只保存了分数等摘要，本次重建的终局与旧记录不同。该分叉比较从本次重建前缀出发。另两个复跑的终局与各自原存档一致。详见 [三组分叉](directional-forks.jsonl)。
+
+```sh
+python work/s60/directional_benchmark.py --suite confirmation \
+  --variants Python-Diverse-Routes Python-Directional-Reply combined \
+  --combine Python-Diverse-Routes Python-Directional-Reply \
+  --out /tmp/directional-confirmation.jsonl
+```
+
+### 组合与独立陪练复测
+
+两张新图共 64 局。陪练为 `boxer`、`pressure-rival`、`greedy` 和冻结的 `Python-NoBait-CloseRace`。四个版本在每张图和每个对手上双座位对照。
+
+| 策略 | 胜场 / 16 | 累计终局净分变化 | 逐局 P95 中位数 | 最大单回合耗时 |
+| --- | ---: | ---: | ---: | ---: |
+| Python-Bends-Retain | 14 | 0 | 10.66 ms | 31.64 ms |
+| Python-Diverse-Routes | 16 | +6260 | 12.11 ms | 40.26 ms |
+| Python-Directional-Reply | 15 | +3444 | 66.37 ms | 81.80 ms |
+| Python-Directional-Combined | 15 | +5807 | 55.00 ms | 83.38 ms |
+
+长圈单项在三组均增胜，适合作为优先参测候选。分叉反例和独立组的逐局最大反打幅度表明它仍会受到大圈反击。逐方向单项在独立组多赢一局，计算成本明显提高。两项叠加少赢一局且耗时高于长圈单项。精确风险保留为诊断候选，实际首步改变次数有限。全量 256 局采用本地参考引擎，实验没有更新正式榜单。这批测试没有使用外战原始回放。见 [组合和独立陪练逐局数据](directional-confirmation.jsonl)。
