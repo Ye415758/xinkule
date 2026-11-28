@@ -214,3 +214,69 @@ cpu=$(awk '/^Cpus_allowed_list:/ {print $2}' /proc/self/status | cut -d, -f1 | c
 taskset -c "$cpu" prlimit --as=1073741824:1073741824 -- python work/s60/hardware_benchmark.py --out /tmp/hardware-1core.jsonl
 taskset -c "$cpu" prlimit --as=1073741824:1073741824 -- python work/s60/hardware_benchmark.py --wave-kernel-only --out /tmp/hardware-wave-kernel.jsonl
 ```
+
+## 无诱攻折线版的中残局与搜索优化
+
+以冻结的 `Python-Bends-NoBait` 为对照。保有候选沿用 `Retain` 的估值，关闭诱攻。闭圈竞速候选在第 70 回合以后、对手已有至少 8 格描线时，搜索有限数量的短期闭圈，比较我方安全候选和对手可能闭圈后的净分。评分考虑先后及可能的反抢位置。同回合闭圈按同时闭合近似估计，正式对局仍由参考引擎按移动步结算。位图候选仅替换对手可达搜索，固定搜索量下核对累计可达范围、可影响截击的最早返程时间与实际指令。
+
+比赛规格组使用每局 600 回合、41×41、原生风场。每种方案分别对 `Python-Bait-Frontier`、`boxer` 和 `forcing-rival` 换座，对照四种诱攻和保有组合，同时测试闭圈竞速及位图候选。开发组两张图，独立组另三张图。单核测试使用两个独立组种子，双方共享一个逻辑核，每进程地址空间上限 1 GiB，统计本地策略调用和包含局面准备的入口耗时。
+
+```sh
+python work/s60/next_benchmark.py verify --out /tmp/next-wave-equivalence.jsonl
+python work/s60/next_benchmark.py development --out /tmp/next-development.jsonl
+python work/s60/next_benchmark.py holdout --out /tmp/next-holdout.jsonl
+python work/s60/next_forks.py --out /tmp/next-forks.jsonl
+(ulimit -v 1048576 && taskset -c 0 python work/s60/next_benchmark.py single-core --jobs 1 --out /tmp/next-single-core.jsonl)
+python work/s60/next_league.py Python-NoBait-Retain Python-NoBait-CloseRace Python-NoBait-Wave
+```
+
+联赛挑战沿用现役榜单套件，核验已有对局的日志、冻结源码哈希和赛程，再补打每个候选对六强的 36 局。每个候选的 126 局独立归档，可走原发布入口校验。若更换阵容，下一位候选与新入榜版本的直接对局必须补齐。
+
+| 版本 | 开发组胜场 / 12 | 开发组累计净分 | 独立组胜场 / 18 | 独立组累计净分 |
+| --- | ---: | ---: | ---: | ---: |
+| Python-Bends-NoBait | 11 | +4906 | 14 | +6490 |
+| Python-Bait-Bends | 11 | +4906 | 15 | +6314 |
+| Python-Bends-Retain | 9 | +2301 | 14 | +5244 |
+| Python-NoBait-Retain | 9 | +2301 | 16 | +5568 |
+| Python-NoBait-CloseRace | 10 | +5095 | 15 | +8862 |
+| Python-NoBait-Wave | 11 | +4906 | 14 | +6490 |
+
+关闭诱攻的保有版在独立组较榜首多赢两局，累计净分少 922。它在独立组实际选中保有路线 70 次，其中 49 次沿计划闭合。闭圈竞速版在三张独立地图的净分均有提升，共改走 43 次，较榜首多赢一局。位图版通过 450 组可达范围与最早返程的比对、450 回合固定搜索指令比对，两组整局测试的 30 局终局比分均与对照相同。
+
+见 [开发组逐局结果](next-development.jsonl)、[独立组逐局结果](next-holdout.jsonl) 和 [位图等价检查](next-wave-equivalence.jsonl)。
+
+### 固定搜索量分叉
+
+从冻结策略重跑三场历史对局，三场终局均与存档一致。用这些重跑指令恢复棋盘和双方原策略记忆，在四个时间点换入闭圈竞速策略，让对手重新规划。
+
+| 历史日志行号 | 开始分叉的回合 | 榜首终局净分 | 闭圈竞速版终局净分 |
+| --- | ---: | ---: | ---: |
+| 101 | 275 | −114 | +68 |
+| 107 | 515 | −137 | −13 |
+| 107 | 550 | −137 | −232 |
+| 108 | 425 | +281 | −222 |
+
+第 107 行提早介入缩小了亏损，较晚介入扩大了亏损。第 108 行原先获胜，竞速版四次改走后落败。后者保留为回防机会成本的反例。见 [分叉结果](next-forks.jsonl)。
+
+### 六强发布
+
+| 候选 | 对原六强战绩 | 累计净分 | 决定 |
+| --- | ---: | ---: | --- |
+| Python-NoBait-Retain | 24 胜 12 负 | +3425 | 先入榜，替代 Python-leading |
+| Python-NoBait-CloseRace | 23 胜 13 负 | +4212 | 补赛后入榜，替代 Python-Bait-Frontier |
+| Python-NoBait-Wave | 22 胜 14 负 | +3859 | 留作性能候选 |
+
+无诱攻保有版先以 24 胜入榜，与闭圈竞速版补打三张同套件地图的双座位比赛，以 4 比 2 胜出。最终榜单中，保有版 22 胜排名第一，竞速版 20 胜排名第三。竞速版累计净分 +3047，同为 20 胜的 `Python-Bait-Bends` 按现役优先规则排名第二。位图版与榜首原版对五个共同对手的 30 局逐局比分、胜负和检查点一致，性能结果单独归档。正式对局均无本地决策超过 200 ms。
+
+见 [保有版首轮联赛](../bot_league/Python-NoBait-Retain.jsonl)、[竞速版首轮联赛](../bot_league/Python-NoBait-CloseRace-vs-old-six.jsonl)、[位图版首轮联赛](../bot_league/Python-NoBait-Wave.jsonl)、[补赛后联赛](../bot_league/Python-NoBait-CloseRace.jsonl) 和 [最终六强榜](../bot_league/standings.json)。
+
+### 单核性能
+
+两张 41×41 地图共 20 局。两版各对 `boxer` 取得 4 胜，对 `forcing-rival` 各取得 2 胜 2 负，与同一陪练对局的终局比分逐局相同。两版直接交手 2 比 2，累计净分相同。
+
+| 版本 | 逐局 P95 的中位数 | 逐局 P99 的中位数 | 最大本地调用耗时 | 超过 200 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Python-Bends-NoBait | 9.58 ms | 13.63 ms | 24.61 ms | 0 |
+| Python-NoBait-Wave | 7.50 ms | 11.25 ms | 25.65 ms | 0 |
+
+位图版 P95 降低约 22%，P99 降低约 17%。该测试包含策略入口的局面准备，采用进程内调用和每进程地址空间限制。比赛平台的 HTTP 往返及容器内存上限需另行测量。见 [单核逐局结果](next-single-core.jsonl)。

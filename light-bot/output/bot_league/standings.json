@@ -1,60 +1,60 @@
 {
   "active": [
-    "Python-Bends-NoBait",
+    "Python-NoBait-Retain",
     "Python-Bait-Bends",
-    "Python-Bends-Retain",
+    "Python-NoBait-CloseRace",
+    "Python-Bends-NoBait",
     "Python-Frontier",
-    "Python-Bait-Frontier",
-    "Python-leading"
+    "Python-Bends-Retain"
   ],
   "candidates": {
-    "Python-Bends-NoBait": {
-      "wins": 23,
-      "losses": 13,
+    "Python-NoBait-Retain": {
+      "wins": 22,
+      "losses": 14,
       "draws": 0,
-      "margin": 5049,
+      "margin": 1379,
       "over_200ms": 0
     },
     "Python-Bait-Bends": {
-      "wins": 23,
-      "losses": 13,
+      "wins": 20,
+      "losses": 16,
       "draws": 0,
-      "margin": 4890,
+      "margin": 2291,
       "over_200ms": 0
     },
-    "Python-Frontier": {
-      "wins": 17,
-      "losses": 19,
-      "draws": 0,
-      "margin": -904,
-      "over_200ms": 0
-    },
-    "Python-Bait-Frontier": {
-      "wins": 15,
-      "losses": 21,
-      "draws": 0,
-      "margin": -1819,
-      "over_200ms": 0
-    },
-    "Python-leading": {
-      "wins": 15,
-      "losses": 21,
-      "draws": 0,
-      "margin": -3949,
-      "over_200ms": 0
-    },
-    "Python-Wave": {
-      "wins": 14,
-      "losses": 22,
-      "draws": 0,
-      "margin": -3774,
-      "over_200ms": 0
-    },
-    "Python-Bends-Retain": {
+    "Python-Bends-NoBait": {
       "wins": 19,
       "losses": 17,
       "draws": 0,
-      "margin": 507,
+      "margin": 2103,
+      "over_200ms": 0
+    },
+    "Python-Frontier": {
+      "wins": 18,
+      "losses": 18,
+      "draws": 0,
+      "margin": -1262,
+      "over_200ms": 0
+    },
+    "Python-Bends-Retain": {
+      "wins": 15,
+      "losses": 21,
+      "draws": 0,
+      "margin": -2950,
+      "over_200ms": 0
+    },
+    "Python-Bait-Frontier": {
+      "wins": 12,
+      "losses": 24,
+      "draws": 0,
+      "margin": -4608,
+      "over_200ms": 0
+    },
+    "Python-NoBait-CloseRace": {
+      "wins": 20,
+      "losses": 16,
+      "draws": 0,
+      "margin": 3047,
       "over_200ms": 0
     }
   },
@@ -79,5 +79,5 @@
     ]
   ],
   "suite_seed": 20261127367,
-  "match_log": "Python-Bends-Retain.jsonl"
+  "match_log": "Python-NoBait-CloseRace.jsonl"
 }

@@ -1,0 +1,51 @@
+{
+  "labels": [
+    "Python-Bends-NoBait",
+    "Python-Bait-Bends",
+    "Python-Bends-Retain",
+    "Python-Frontier",
+    "Python-Bait-Frontier",
+    "Python-leading",
+    "Python-NoBait-Retain"
+  ],
+  "incumbent": [
+    "Python-Bends-NoBait",
+    "Python-Bait-Bends",
+    "Python-Bends-Retain",
+    "Python-Frontier",
+    "Python-Bait-Frontier",
+    "Python-leading"
+  ],
+  "seed": 20261127367,
+  "snapshots": {
+    "Python-Bends-NoBait": {
+      "Python-Bends-NoBait.py": "f4c17c4fa41460d54343cd47d75d9f1546fde67069e64ebcfb1ea41943c8563c",
+      "spec.json": "239c8dfb5981d1f7d6aa5887df4337fbd0faae1b2d51d1694fdea21afbce797c"
+    },
+    "Python-Bait-Bends": {
+      "Python-Bait-Bends.py": "ec4c74b591ff87bb618b69052863df42a8f23fa3a1323624b6d8687d990711a3",
+      "spec.json": "75a7e97c2b2319b392a2751d11d4a9f55b8a793f04c48254dde9c3a783562472"
+    },
+    "Python-Bends-Retain": {
+      "Python-Bends-Retain.py": "f120abe675a96707cefc6d6fae195bb23de515b8b39ab00e8019f501208dfe52",
+      "spec.json": "eaa4539c7a066f705a1c3f695cdb367bdedb67ca2753c75a90118f261870e704"
+    },
+    "Python-Frontier": {
+      "spec.json": "57a95864ae4e8f57c67d4469ca64ef12651a27021eb0264933a301672325409b",
+      "strategy_frontier.py": "2046302bf5a5885c23cba33022b65fb1a71459db53f28946d9d53324e143b604"
+    },
+    "Python-Bait-Frontier": {
+      "Python-Bait-Frontier.py": "2c9b2f18d23a7f24de00a047309fc27af36b971b29e17545d8ce2a7d986506c3",
+      "spec.json": "e2a958bf8647bcfd4c9a85c61b9c2d1202f543aa1b1962347d5374513ece3ffa"
+    },
+    "Python-leading": {
+      "spec.json": "26bdbeb7501cfcb0c6e3d4a6939c5641c77a73ad7932d27342a12dd9fe5249cc",
+      "strategy_leading.py": "41dd3bd77b34db9fc46073f5e376c3e803d744e6d7876cb84764d9a09573eb98"
+    },
+    "Python-NoBait-Retain": {
+      "Python-NoBait-Retain.py": "414a278b638f66bffc87996c1999eb1e542b190126e11db7c1ecbae50daee397",
+      "spec.json": "63b2375fb299d496c12f7b8ad4cca6e75266025a73245ccbc49aed7443c8a49a"
+    }
+  },
+  "log_sha256": "60d25110b01e818178bea1e22dfc95af5f1d1f266d3d144a84205cd8fb1b511e"
+}
