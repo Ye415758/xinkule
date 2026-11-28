@@ -422,3 +422,43 @@ python work/s60/directional_benchmark.py --suite confirmation \
 - 逐方向预判版对更新后的六强 28 胜 8 负，替换 `Python-Bends-NoBait`。逐方向版与长圈版直接交手 2 比 4。最终逐方向版以 28 胜排名第一，长圈版以 27 胜排名第二。两轮本地决策超 200 ms 计数均为零。
 
 见 [长圈版挑战](../bot_league/Python-Diverse-Routes.jsonl)、[逐方向版挑战](../bot_league/Python-Directional-Reply.jsonl) 和 [六强榜](../bot_league/standings.json)。
+
+## 死胡同、双向切线、围地兑现与中央落脚
+
+在 `Python-Directional-Reply` 和 `Python-Directional-Combined` 上分别独立打开四个改动。开发组和留出组各使用两张不同的 41×41 固定原生风场地图，每组两种陪练，每张地图换座。所有对局 600 回合。
+
+| 改动 | 实现与边界 |
+| --- | --- |
+| Escape | 按朝向和实际描线检查静态返程。搜索证明分支耗尽，并且另有已证实的静态返程路线时才剔除该方向。超时、达到步数或展开上限记为未知 |
+| Intercept | 在双方接近且已有描线时，枚举连续两回合的有限交互。强制击坠需要覆盖对手的合法立即回应，并保证进攻方在对手重启前具有静态退路。防守按同一模型判断下一回合是否一定会坠落 |
+| Enclosure | 洪泛识别已被己方领地切断的敌方普通地块，为至少六格待兑现领地额外寻找最多三回合的短闭合。用参考引擎核对对手回应、存活及实际夺地。永久工坊继续保留 |
+| Frontier | 中盘按争夺区内新增归属和返程落脚点重排相近评分的安全路线，定期重看缓存路线。允许当下收益较低但落脚更好的闭合 |
+
+开发组的陪练为主动追击和长圈版，留出组为另一追击型陪练和 `Python-NoBait-CloseRace`。记录实际动作触发、胜负、终局净比分、旧地被夺、切线、坠落和超时。静态退路只证明朝向、地图和现有描线条件下可走，未来归属变化与敌方干扰仍需逐回合重算。规则用例在构造地图中覆盖风场两步死路、可证实的断线与可逃局面、存在缺口的围地、远端闭合兑现 16 格且保留永久工坊，以及安全中央备选。
+
+```sh
+python work/s60/verify_closure.py
+python work/s60/closure_benchmark.py development --out /tmp/closure-development.jsonl
+python work/s60/closure_benchmark.py holdout --out /tmp/closure-holdout.jsonl
+```
+
+### 配对结果与正式六强
+
+开发与留出各 80 局。下表每格为候选胜场和同条件原版胜场，各打 8 局。净分变化取同局面配置下候选比分差减基线比分差。
+
+| 基线 | 改动 | 开发胜场 | 留出胜场 | 留出累计净分变化 |
+| --- | --- | ---: | ---: | ---: |
+| Directional-Reply | Escape | 4 / 4 | 8 / 7 | +21 |
+| Directional-Reply | Intercept | 5 / 4 | 8 / 7 | +1234 |
+| Directional-Reply | Enclosure | 4 / 4 | 8 / 7 | +1241 |
+| Directional-Reply | Frontier | 6 / 4 | 4 / 7 | −3809 |
+| Directional-Combined | Escape | 3 / 3 | 8 / 8 | −1722 |
+| Directional-Combined | Intercept | 5 / 3 | 7 / 8 | −2503 |
+| Directional-Combined | Enclosure | 4 / 3 | 7 / 8 | −1576 |
+| Directional-Combined | Frontier | 7 / 3 | 6 / 8 | −5988 |
+
+逐方向 Escape 在两组共 24 次排除死路，留出多赢一局，累计净分只多 21，坠落次数相同。两款 Intercept 在配对中均无主动抢断或避切改走。围地兑现只在组合基线的留出组主动选中 2 次。中央落脚改动实际改变首步，但两个基线都在留出少赢。筛选优先考虑有对应触发、留出胜场持平或提高、累计净分提高且无本地超时的候选，最终只有逐方向 Escape 进入正式挑战。
+
+`Python-Directional-Reply-Escape` 在正式挑战 **21 胜 15 负**，按同胜场现役优先排第 4，替换 `Python-Match214-Zone`。对榜首 2 比 4，对组合版和长圈版均为 3 比 3。正式轮复用 90 局同套件已校验的现役对战并补打 36 局，126 局无本地决策超过 200 ms。
+
+详见 [开发组](closure-development.jsonl)、[留出组](closure-holdout.jsonl)、[正式挑战](../bot_league/Python-Directional-Reply-Escape.jsonl) 和 [六强榜](../bot_league/standings.json)。
