@@ -413,3 +413,12 @@ python work/s60/directional_benchmark.py --suite confirmation \
 | Python-Directional-Combined | 15 | +5807 | 55.00 ms | 83.38 ms |
 
 长圈单项在三组均增胜，适合作为优先参测候选。分叉反例和独立组的逐局最大反打幅度表明它仍会受到大圈反击。逐方向单项在独立组多赢一局，计算成本明显提高。两项叠加少赢一局且耗时高于长圈单项。精确风险保留为诊断候选，实际首步改变次数有限。全量 256 局采用本地参考引擎，实验没有更新正式榜单。这批测试没有使用外战原始回放。见 [组合和独立陪练逐局数据](directional-confirmation.jsonl)。
+
+### 正式六强
+
+两轮使用现行三张 41×41 原生风场地图，每局 600 回合，每对换座。每轮复用 90 局同套件且源码和日志哈希已核验的现役对战，补打候选对现役 36 局，按完整 126 局结算。
+
+- 长圈候选版首轮 31 胜 5 负，替换 `Python-Bait-Bends`。对原榜首 `Python-Bends-Retain` 6 比 0，对 `Python-NoBait-CloseRace` 1 比 5。
+- 逐方向预判版对更新后的六强 28 胜 8 负，替换 `Python-Bends-NoBait`。逐方向版与长圈版直接交手 2 比 4。最终逐方向版以 28 胜排名第一，长圈版以 27 胜排名第二。两轮本地决策超 200 ms 计数均为零。
+
+见 [长圈版挑战](../bot_league/Python-Diverse-Routes.jsonl)、[逐方向版挑战](../bot_league/Python-Directional-Reply.jsonl) 和 [六强榜](../bot_league/standings.json)。
