@@ -1,60 +1,60 @@
 {
   "active": [
     "Python-Directional-Reply",
+    "Python-Directional-Combined",
     "Python-Diverse-Routes",
     "Python-NoBait-CloseRace",
     "Python-Bends-Retain",
-    "Python-NoBait-Retain",
     "Python-Match214-Zone"
   ],
   "candidates": {
-    "Python-Diverse-Routes": {
-      "wins": 27,
-      "losses": 9,
+    "Python-Directional-Reply": {
+      "wins": 26,
+      "losses": 10,
       "draws": 0,
-      "margin": 24076,
+      "margin": 24538,
       "over_200ms": 0
     },
-    "Python-Bends-Retain": {
-      "wins": 16,
-      "losses": 20,
+    "Python-Diverse-Routes": {
+      "wins": 24,
+      "losses": 12,
       "draws": 0,
-      "margin": -12809,
+      "margin": 19696,
       "over_200ms": 0
     },
     "Python-NoBait-CloseRace": {
-      "wins": 20,
-      "losses": 16,
+      "wins": 21,
+      "losses": 15,
       "draws": 0,
-      "margin": -3134,
+      "margin": -4839,
       "over_200ms": 0
     },
-    "Python-NoBait-Retain": {
-      "wins": 14,
-      "losses": 22,
-      "draws": 0,
-      "margin": -10909,
-      "over_200ms": 0
-    },
-    "Python-Match214-Zone": {
+    "Python-Bends-Retain": {
       "wins": 12,
       "losses": 24,
       "draws": 0,
-      "margin": -11991,
+      "margin": -21709,
       "over_200ms": 0
     },
-    "Python-Bends-NoBait": {
+    "Python-NoBait-Retain": {
       "wins": 9,
       "losses": 27,
       "draws": 0,
-      "margin": -12316,
+      "margin": -20556,
       "over_200ms": 0
     },
-    "Python-Directional-Reply": {
-      "wins": 28,
-      "losses": 8,
+    "Python-Match214-Zone": {
+      "wins": 9,
+      "losses": 27,
       "draws": 0,
-      "margin": 27083,
+      "margin": -18613,
+      "over_200ms": 0
+    },
+    "Python-Directional-Combined": {
+      "wins": 25,
+      "losses": 11,
+      "draws": 0,
+      "margin": 21483,
       "over_200ms": 0
     }
   },
@@ -79,5 +79,5 @@
     ]
   ],
   "suite_seed": 2026112841,
-  "match_log": "Python-Directional-Reply.jsonl"
+  "match_log": "Python-Directional-Combined.jsonl"
 }
