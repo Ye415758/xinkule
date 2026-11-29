@@ -18,6 +18,8 @@ HARD_BUDGET = 0.110        # 包含战术校验的总上限
 MARGIN = 0                 # 闭合安全余量（回合）
 REACH_HORIZON = 90
 SWITCH_GAIN = 1.08         # 新路线要比现有计划好 8% 才切换
+RETAIN_PENALTY = 0.5       # 易被包围孤岛的价值折扣
+POCKET_REACH = 2           # 对手能轻易封堵的缺口半宽
 HARASS_MIN = 40            # 对手描线一旦闭合，双方分差变化达到该值才施压
 HARASS_GAP = 4            # 我触达其描线的时间比其回家时间最多慢这么多回合
 
@@ -191,8 +193,18 @@ class Strategy:
         E2 = E & ~got
         delta = (self.score_of(H2, self.my_base) - self.my_score) + \
                 (self.en_score - self.score_of(E2, self.en_base))
+        delta -= RETAIN_PENALTY * (self.exposure(H2, E2) - self.base_exposure)
         self.gain_cache[trail] = delta
         return delta
+
+    def exposure(self, H, E):
+        """Value of my territory sitting in pockets the enemy can seal with short lines."""
+        wall = E
+        for _ in range(POCKET_REACH):
+            wall |= (self.shift(wall, 0) | self.shift(wall, 1) |
+                     self.shift(wall, 2) | self.shift(wall, 3))
+        pocket = self.enclosed(wall & ~H | E) & H & ~self.my_base
+        return popcount(pocket) + 2 * popcount(pocket & self.keys)
 
     # ------------------------------------------------------------ state
     def parse(self, rows, ch):
@@ -371,6 +383,7 @@ class Strategy:
         routes = []
         seen = set()
         exits.sort()
+        self.exit_points = []
         lengths = (1, 2, 3, 5, 8, 12, 17)
         for t, k, d in exits[:40]:
             if (k, d) in seen:
@@ -383,11 +396,62 @@ class Strategy:
                 path.append(pd)
                 cur = pk
             path.reverse()
+            self.exit_points.append((path, k, d))
             for L1 in lengths:
                 routes.append(path + [d] * L1)
                 for d2 in ((d + 1) % 4, (d + 3) % 4):
                     for L2 in lengths:
                         routes.append(path + [d] * L1 + [d2] * L2)
+        return routes
+
+    def contour_routes(self, starts):
+        """Follow the iso-distance line D == k around my territory (left/right hand)."""
+        trans, D, H = self.trans, self.D, self.H
+        routes = []
+        checkpoints = (4, 7, 10, 14, 19, 25, 32, 40)
+        for prefix, pos0, head0, trail0 in starts:
+            here = D[pos0] if not (H >> pos0) & 1 else 0
+            ks = sorted({k for k in (here - 1, here, here + 1, 2, 3, 4, 6) if k >= 1})
+            for k in ks:
+                for hand in (1, 3):           # 1: prefer right turns, 3: prefer left turns
+                    pos, head, trail = pos0, head0, trail0
+                    acts = list(prefix)
+                    steps = 0
+                    for _ in range(48):
+                        order = (head, (head + hand) % 4, (head + 4 - hand) % 4) \
+                            if D[pos] < k else ((head + 4 - hand) % 4, head, (head + hand) % 4)
+                        pick = None
+                        for d in order:
+                            tr = trans[pos * 4 + d]
+                            if tr is None:
+                                continue
+                            if any((trail >> c) & 1 or (H >> c) & 1 for c in tr[0]):
+                                continue
+                            dl = D[tr[1]]
+                            if D[pos] < k:
+                                if dl >= D[pos] or dl >= k:
+                                    pick = (d, tr)
+                                    break
+                            elif dl == k:
+                                pick = (d, tr)
+                                break
+                        if pick is None:
+                            for d in order:
+                                tr = trans[pos * 4 + d]
+                                if tr is not None and not any(
+                                        (trail >> c) & 1 or (H >> c) & 1 for c in tr[0]):
+                                    pick = (d, tr)
+                                    break
+                        if pick is None:
+                            break
+                        d, tr = pick
+                        for c in tr[0]:
+                            trail |= 1 << c
+                        acts.append(d)
+                        pos, head = tr[1], d
+                        steps += 1
+                        if steps in checkpoints:
+                            routes.append(list(acts))
         return routes
 
     def mutate(self, actions, rng):
@@ -621,6 +685,7 @@ class Strategy:
             self.D = self.home_distance(self.H)
             self.my_score = self.score_of(self.H, self.my_base)
             self.en_score = self.score_of(self.E, self.en_base)
+            self.base_exposure = self.exposure(self.H, self.E)
         # enemy threat field
         if en.alive:
             free = self.reach(1 << self.enemy_pos, 0, self.passable, REACH_HORIZON)
@@ -689,8 +754,18 @@ class Strategy:
         in_home = not self.T and (self.H >> self.pos) & 1
         if in_home:
             pool = self.exit_routes(deadline)
+            starts = []
+            for path, k, d in self.exit_points[:12]:
+                status, p2, h2, tr2, _ = self.run(self.pos, self.heading, self.T, path + [d])
+                if status == "open":
+                    starts.append((path + [d], p2, h2, tr2))
         else:
             pool = self.leg_routes(deadline, coarse=False)
+            starts = [([], self.pos, self.heading, self.T)]
+        contour = self.contour_routes(starts)
+        self.contour_count = len(contour)
+        for r in contour:
+            consider(r)
         import random
         rng = random.Random(self.turn * 7919 + self.seat)
         rng.shuffle(pool)
