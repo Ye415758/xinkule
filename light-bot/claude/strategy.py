@@ -18,6 +18,10 @@ HARD_BUDGET = 0.110        # 包含战术校验的总上限
 MARGIN = 0                 # 闭合安全余量（回合）
 REACH_HORIZON = 90
 SWITCH_GAIN = 1.08         # 新路线要比现有计划好 8% 才切换
+RESTART = 5                # 对手被切断后的检修回合数（复活延迟）
+RESP_CLEARANCE = 12        # 复活后至少需要多少回合才能触达我的描线，才允许攻击
+ATTACK_TIE = 30            # 对手领先或落后不超过该分差时，攻击有优先权
+ATTACK_STAKE = 120         # 对手描线价值达到该值时，无论比分如何都攻击
 RETAIN_PENALTY = 0.5       # 易被包围孤岛的价值折扣
 POCKET_REACH = 2           # 对手能轻易封堵的缺口半宽
 HARASS_MIN = 40            # 对手描线一旦闭合，双方分差变化达到该值才施压
@@ -144,6 +148,55 @@ class Strategy:
                 frontier = land & ~vis
                 vis |= land
             R[t] = cum
+        return R
+
+    def reach_dir(self, starts, t_start, movable, horizon):
+        """Direction-aware touch sets. A beam cannot reverse, so it is tracked per heading.
+
+        starts: list of (cell_bit, heading); heading None means any heading.
+        Returns R with R[t] = cells the beam can touch by time t (cumulative).
+        """
+        R = [0] * (horizon + 1)
+        if t_start > horizon:
+            return R
+        S = [0, 0, 0, 0]
+        for bit, h in starts:
+            for hh in (range(4) if h is None else (h,)):
+                S[hh] |= bit
+        shift = self.shift
+        wind = self.windbits
+        cum = S[0] | S[1] | S[2] | S[3]
+        for t in range(t_start, horizon + 1):
+            R[t] = cum
+            if t == horizon:
+                break
+            NS = [0, 0, 0, 0]
+            touch = 0
+            for h in range(4):
+                src = S[h]
+                if not src:
+                    continue
+                single = src & ~wind
+                gust = src & wind
+                back = (h + 2) % 4
+                for d in range(4):
+                    if d == back:
+                        continue
+                    if single:
+                        land = shift(single, d) & movable
+                        if land:
+                            NS[d] |= land
+                            touch |= land
+                    if gust:
+                        mid = shift(gust, d) & movable
+                        if mid:
+                            l2 = shift(mid, d) & movable
+                            if l2:
+                                NS[d] |= l2
+                                # a middle cell counts only when the second step is possible
+                                touch |= l2 | (shift(l2, d ^ 2) & mid)
+            cum |= touch
+            S = NS
         return R
 
     @staticmethod
@@ -475,6 +528,11 @@ class Strategy:
         return out
 
     # ------------------------------------------------------------ attack
+    def attack_worth(self):
+        """Attack when the enemy is ahead (or level), or when its open trail is valuable."""
+        lead = self.en_score - self.my_score
+        return lead >= -ATTACK_TIE or self.enemy_stake() >= ATTACK_STAKE
+
     def attack(self):
         """Guaranteed kill: reach an enemy trail cell before the enemy can close."""
         TE = self.TE
@@ -566,8 +624,11 @@ class Strategy:
                 if not (H & b):
                     trail |= b
             pos = tr[1]
-        # enemy needs to touch my trail strictly before tk to save itself
-        return self.first_time(self.R, trail) >= tk
+        # enemy must not touch my trail before the kill lands...
+        if self.first_time(self.R, trail) < tk:
+            return False
+        # ...and after it is cut it re-enters at spawn: the trail must survive that counterattack
+        return RESTART + self.first_time(self.R0, trail) >= RESP_CLEARANCE
 
     # ------------------------------------------------------------ pressure
     def enemy_stake(self):
@@ -688,25 +749,29 @@ class Strategy:
             self.base_exposure = self.exposure(self.H, self.E)
         # enemy threat field
         if en.alive:
-            free = self.reach(1 << self.enemy_pos, 0, self.passable, REACH_HORIZON)
+            epos_bit = 1 << self.enemy_pos
+            d0 = DIR_CHARS.index(en.dir) if en.dir in DIR_CHARS else None
+            free = self.reach_dir([(epos_bit, d0)], 0, self.passable, REACH_HORIZON)
             if self.TE:
-                epos_bit = 1 << self.enemy_pos
-                blocked = self.reach(epos_bit, 0, self.passable & ~(self.TE & ~epos_bit),
-                                     REACH_HORIZON)
+                blocked = self.reach_dir([(epos_bit, d0)], 0,
+                                         self.passable & ~(self.TE & ~epos_bit), REACH_HORIZON)
                 h = self.first_time(blocked, self.E)
                 # until it closes, the enemy cannot cross its own trail
                 self.R = [blocked[t] if t < h else free[t] for t in range(REACH_HORIZON + 1)]
             else:
                 self.R = free
         else:
-            r = max(1, getattr(en, "restart_in", 5))
-            self.R = self.reach(1 << self.spawn[self.rival], r, self.passable, REACH_HORIZON)
+            r = max(1, getattr(en, "restart_in", RESTART))
+            self.R = self.reach_dir([(1 << self.spawn[self.rival], None)], r,
+                                    self.passable, REACH_HORIZON)
+        # respawn threat measured from the moment the enemy re-enters at its spawn
+        self.R0 = self.reach_dir([(1 << self.spawn[self.rival], None)], 0, self.passable, 40)
 
         game = getattr(state, "game", None)
 
         # 1) guaranteed kill
         atk = self.attack()
-        if atk is not None:
+        if atk is not None and self.attack_worth():
             d = atk[0]
             self.plan = []
             ranked = [d] + [x for x in (self.heading, (self.heading + 1) % 4,
