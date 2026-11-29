@@ -13,7 +13,7 @@ DX = (0, 1, 0, -1)
 DY = (-1, 0, 1, 0)
 INF = 10 ** 6
 
-SEARCH_BUDGET = 0.060      # 每回合路线搜索预算（秒）
+SEARCH_BUDGET = 0.110      # 每回合路线搜索预算（秒）
 HARD_BUDGET = 0.110        # 包含战术校验的总上限
 MARGIN = 0                 # 闭合安全余量（回合）
 REACH_HORIZON = 90
