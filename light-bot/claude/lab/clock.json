@@ -1,0 +1,20 @@
+﻿{
+    "default":  0.0005,
+    "Python-Directional-Combined":  0.000316,
+    "Python-Directional-Reply-Escape":  0.0001251,
+    "Python-Diverse-Routes":  0.0002591,
+    "Python-NoBait-CloseRace":  0.0003592,
+    "Python-Bends-Retain":  0.0005295,
+    "Python-Match214-Proxy":  0.0063107,
+    "Python-Match214-Zone":  0.0005299,
+    "pressure-rival":  0.006952,
+    "forcing-rival":  0.0069163,
+    "Python-Bait-Frontier":  0.0025579,
+    "strategy_wave":  0.0010888,
+    "strategy_escape":  0.0019778,
+    "strategy_fast":  0.0019567,
+    "strategy_s60_python":  9.32E-05,
+    "strategy_retention":  0.0036892,
+    "strategy":  1.77E-05,
+    "candidate":  0
+}
