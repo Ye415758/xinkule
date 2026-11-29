@@ -1,2 +1,3 @@
 {"cand": "v17", "base": "v15", "stage": "screen", "ok": false, "dshare": 0.27548854166666664, "lo": 0.19472604166666665, "time": "2026-11-29T22:39:45"}
 {"cand": "v18", "base": "v15", "stage": "screen", "ok": true, "dshare": 0.31976770833333334, "lo": 0.237203125, "time": "2026-11-30T00:05:48"}
+{"base":"v15","stage":"screen","ok":false,"time":"2026-11-30T00:54:02","cand":"v19","lo":-0.122,"dshare":-0.058}
