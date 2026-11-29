@@ -1,1 +1,1 @@
-﻿{"label": "v12", "path": "claude/versions/v12.py"}
+﻿{"label": "v15", "path": "claude/versions/v15.py", "note": "v15 = v12 行为的确定性（CLAUDE_OPS_LIMIT）版本"}

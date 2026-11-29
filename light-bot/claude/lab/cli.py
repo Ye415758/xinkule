@@ -65,7 +65,7 @@ def load_rows(label, stage):
 
 
 def champion():
-    return json.loads(CHAMP.read_text(encoding="utf-8"))
+    return json.loads(CHAMP.read_text(encoding="utf-8-sig"))
 
 
 def ledger(entry):
@@ -163,3 +163,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
