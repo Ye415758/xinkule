@@ -1,3 +1,5 @@
 {"cand": "v17", "base": "v15", "stage": "screen", "ok": false, "dshare": 0.27548854166666664, "lo": 0.19472604166666665, "time": "2026-11-29T22:39:45"}
 {"cand": "v18", "base": "v15", "stage": "screen", "ok": true, "dshare": 0.31976770833333334, "lo": 0.237203125, "time": "2026-11-30T00:05:48"}
 {"base":"v15","stage":"screen","ok":false,"time":"2026-11-30T00:54:02","cand":"v19","lo":-0.122,"dshare":-0.058}
+{"cand": "v18", "base": "v15", "stage": "confirm", "ok": true, "dshare": 0.22585833333333333, "lo": 0.17701250000000002, "time": "2026-11-30T01:21:00"}
+{"cand": "v18", "base": "v15", "stage": "holdout", "ok": false, "dshare": 0.16447314814814815, "lo": 0.104075, "time": "2026-11-30T02:10:31"}
