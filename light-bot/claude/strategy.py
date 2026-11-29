@@ -2,6 +2,7 @@
 
 坐标 k = y * n + x，位图第 k 位表示格子 k。方向编号 0=U 1=R 2=D 3=L。
 """
+import os
 from collections import deque
 from time import perf_counter
 
@@ -12,8 +13,13 @@ DIR_CHARS = "URDL"
 DX = (0, 1, 0, -1)
 DY = (-1, 0, 1, 0)
 INF = 10 ** 6
+NEAR_K = 3                  # 预测威胁之外，对手在近期内的最坏情况覆盖（回合）
+# 确定性评测：设置 CLAUDE_OPS_LIMIT=N 时，每回合最多评估 N 条候选，不再依赖时钟。
+_ops = os.environ.get("CLAUDE_OPS_LIMIT", "").strip()
+OPS_LIMIT = int(_ops) if _ops.isdigit() and int(_ops) > 0 else None
 
-SEARCH_BUDGET = 0.110      # 每回合路线搜索预算（秒）
+GUARD_BUDGET = 0.150       # 确定性模式的硬性时间上限（秒）
+SEARCH_BUDGET = 0.055      # 每回合路线搜索预算（秒）
 HARD_BUDGET = 0.110        # 包含战术校验的总上限
 MARGIN = 0                 # 闭合安全余量（回合）
 REACH_HORIZON = 90
@@ -26,6 +32,16 @@ RETAIN_PENALTY = 0.5       # 易被包围孤岛的价值折扣
 POCKET_REACH = 2           # 对手能轻易封堵的缺口半宽
 HARASS_MIN = 40            # 对手描线一旦闭合，双方分差变化达到该值才施压
 HARASS_GAP = 4            # 我触达其描线的时间比其回家时间最多慢这么多回合
+
+
+class _MirrorInit:
+    """InitState-like view of the same map seen from the opponent's seat."""
+    _is_mirror = True
+
+    def __init__(self, init):
+        self.seat = 1 - init.seat
+        self.map = init.map
+        self.max_turns = getattr(init, "max_turns", 600)
 
 
 def popcount(x):
@@ -103,7 +119,11 @@ class Strategy:
         self.cache_key = None
         self.turn = 0
         self.max_turns = getattr(init, "max_turns", 600) or 600
-        self.stats = {"attack": 0, "veto": 0, "emergency": 0}
+        self.stats = {"attack": 0, "veto": 0, "emergency": 0, "turns": 0, "evals": 0, "guard": 0,
+                      "predicted": 0}
+        self.mirror = None
+        if not getattr(init, "_is_mirror", False):
+            self.mirror = Strategy(_MirrorInit(init))
 
     # ------------------------------------------------------------ bit helpers
     def shift(self, x, d):
@@ -382,6 +402,15 @@ class Strategy:
         delta = self.gain(trail)
         return (full, t, delta, slack)
 
+    def time_left(self, deadline):
+        if OPS_LIMIT is not None:
+            # 硬性安全阀：确定性模式下也绝不超过 GUARD_BUDGET，触发时计入 stats["guard"]。
+            if perf_counter() > self.hard_deadline:
+                self.stats["guard"] += 1
+                return False
+            return self.ops_used < OPS_LIMIT
+        return perf_counter() < deadline
+
     def value(self, cand):
         full, t, delta, slack = cand
         safe = slack > MARGIN
@@ -630,6 +659,47 @@ class Strategy:
         # ...and after it is cut it re-enters at spawn: the trail must survive that counterattack
         return RESTART + self.first_time(self.R0, trail) >= RESP_CLEARANCE
 
+    # ------------------------------------------------------------ predictive threat
+    def predictive_threat(self, path, en):
+        """Threat field from the enemy's predicted plan.
+
+        R[t] = cells the enemy touches along its predicted plan by time t, then the
+        worst-case reach from where the plan ends; for the first NEAR_K turns the
+        worst case is also included, to cover an immediate change of plan.
+        """
+        H = REACH_HORIZON
+        trans = self.trans
+        cur = self.enemy_pos
+        acc = 1 << cur
+        R = [0] * (H + 1)
+        R[0] = acc
+        t = 0
+        last_d = None
+        for d in path:
+            if t >= H:
+                break
+            tr = trans[cur * 4 + d]
+            if tr is None:
+                break
+            t += 1
+            for c in tr[0]:
+                acc |= 1 << c
+            R[t] = acc
+            cur = tr[1]
+            last_d = d
+        if t < H:
+            if last_d is None:
+                last_d = DIR_CHARS.index(en.dir) if en.dir in DIR_CHARS else None
+            tail = self.reach_dir([(1 << cur, last_d)], 0, self.passable, H - t)
+            for k in range(1, H - t + 1):
+                R[t + k] = acc | tail[k]
+        d0 = DIR_CHARS.index(en.dir) if en.dir in DIR_CHARS else None
+        near = self.reach_dir([(1 << self.enemy_pos, d0)], 0, self.passable, NEAR_K)
+        for k in range(NEAR_K + 1):
+            R[k] |= near[k]
+        self.stats["predicted"] += 1
+        return R
+
     # ------------------------------------------------------------ pressure
     def enemy_stake(self):
         """Score swing if the enemy closed its current trail right now."""
@@ -717,6 +787,8 @@ class Strategy:
     # ------------------------------------------------------------ main
     def act(self, state: TurnState) -> str:
         start = perf_counter()
+        self.hard_deadline = start + GUARD_BUDGET
+        self.ops_used = 0
         me = state.beams[self.seat]
         if not me.alive:
             self.plan = []
@@ -726,6 +798,7 @@ class Strategy:
                            for ch in "01"}
         n = self.n
         self.turn = state.turn
+        self.stats["turns"] += 1
         self.remaining = self.max_turns - state.turn + 1
         sc, rc = str(self.seat), str(self.rival)
         self.H = self.parse(state.owner, sc)
@@ -748,7 +821,13 @@ class Strategy:
             self.en_score = self.score_of(self.E, self.en_base)
             self.base_exposure = self.exposure(self.H, self.E)
         # enemy threat field
-        if en.alive:
+        predicted = None
+        if en.alive and self.mirror is not None:
+            ch = self.mirror.act(state)
+            predicted = [DIR_CHARS.index(ch)] + list(self.mirror.plan)
+        if en.alive and predicted is not None:
+            self.R = self.predictive_threat(predicted, en)
+        elif en.alive:
             epos_bit = 1 << self.enemy_pos
             d0 = DIR_CHARS.index(en.dir) if en.dir in DIR_CHARS else None
             free = self.reach_dir([(epos_bit, d0)], 0, self.passable, REACH_HORIZON)
@@ -794,6 +873,8 @@ class Strategy:
 
         def consider(actions):
             nonlocal best, best_val
+            self.ops_used += 1
+            self.stats["evals"] += 1
             cand = self.evaluate(actions)
             if cand is None:
                 return None
@@ -837,11 +918,11 @@ class Strategy:
         # prioritise shorter candidates first to fill the safe set quickly
         pool.sort(key=len)
         i = 0
-        while i < len(pool) and perf_counter() < deadline:
+        while i < len(pool) and self.time_left(deadline):
             consider(pool[i])
             i += 1
         # local refinement
-        while best is not None and perf_counter() < deadline:
+        while best is not None and self.time_left(deadline):
             consider(self.mutate(best[0], rng))
 
         self.debug = (f"in_home={bool(in_home)} pool={len(pool)} evald={i} "
