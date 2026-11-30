@@ -34,7 +34,7 @@ HARASS_GAP = 4            # 我触达其描线的时间比其回家时间最多�
 
 
 def popcount(x):
-    return x.bit_count()
+    return bin(x).count("1")  # 兼容 Python 3.9（比赛环境无 int.bit_count）
 
 
 class Strategy:

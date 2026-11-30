@@ -45,7 +45,9 @@ class _MirrorInit:
 
 
 def popcount(x):
-    return x.bit_count()
+    # int.bit_count() 需要 Python 3.10+；比赛环境是 Python 3.9，没有该方法，
+    # 用 bin(x).count("1") 保证全版本兼容（否则每回合报 AttributeError，累计 10 次技术判负）。
+    return bin(x).count("1")
 
 
 class Strategy:
