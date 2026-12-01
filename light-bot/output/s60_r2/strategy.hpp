@@ -4,6 +4,7 @@
 #include "s60_engine.hpp"
 #include "s60_mincut.hpp"
 #include "s60_topology.hpp"
+#include "s60_threat.hpp"
 
 #include <chrono>
 #include <cmath>
@@ -95,6 +96,20 @@ public:
 
         const auto results = tactics(game);
         const auto commands = legal(me.dir);
+
+        // Only override the long-horizon territory planner when the exact
+        // short-horizon adversarial search proves a safe attack in every
+        // opponent reply. Incomplete searches never authorize an attack.
+        if (game.beam[enemy].alive && gap(me.pos, game.beam[enemy].pos) <= 16) {
+            std::array<bool, 4> threat_allowed{};
+            for (int d : commands) threat_allowed[d] = true;
+            ThreatAnalyzer analyzer;
+            const auto threat = analyzer.analyze(
+                board, game, seat, 3, threat_allowed,
+                Clock::now() + std::chrono::milliseconds(14), 1200);
+            if (threat.complete && threat.forced_attack && threat.action >= 0)
+                return remember(threat.action);
+        }
         const int remaining = board.max_turns - game.turn;
         auto rank = [&](int d) {
             const auto& r = results[d];
